@@ -58,6 +58,7 @@ Preferências ficam só no aparelho.
 
 - `js/core/`: medição, qualidade da imagem, contagem e avaliação, sem depender de câmera nem tela
 - `js/exercises/`: um arquivo por exercício ([como acrescentar](docs/NOVO-EXERCICIO.md))
+- `ferramentas/`: teste com vídeo e o modelo real
 - [`docs/REFERENCIAS.md`](docs/REFERENCIAS.md): origem de cada limite
 
 ## Licenças de terceiros
