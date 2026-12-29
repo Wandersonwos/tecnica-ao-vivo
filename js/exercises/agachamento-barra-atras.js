@@ -1,10 +1,12 @@
 // Agachamento com barra atrás, filmado de lado.
 // Fontes e raciocínio de cada limite: docs/REFERENCIAS.md
-import { atMost, tempoCheck, tempoLimits } from '../core/checks.js';
+import { tempoCheck, tempoLimits } from '../core/checks.js';
+import { squatProgress, depthCheck, trunkCheck, shinCheck, heelCheck } from '../core/agachar.js';
 
 export default {
   id: 'agachamento-barra-atras',
   name: 'Agachamento com barra atrás',
+  machine: 'Barbell Squat',
   short: 'Agachamento',
   notSeen: 'De lado a câmera não vê se os joelhos caem para dentro nem se a lombar arredonda.',
 
@@ -36,37 +38,10 @@ export default {
     ...tempoLimits,
   },
 
-  /** 0 em pé, 1 quando atinge a amplitude pedida. */
-  progress: (m, L) => (90 - m.thigh) / (90 - L.coxa),
+  progress: squatProgress,
 
   // A ordem é a prioridade da correção falada.
-  checks: [
-    {
-      id: 'amplitude', label: 'Amplitude', unit: '°', cue: 'Desça mais.',
-      evaluate: (rep, L, M) => atMost(rep.atBottom('thigh'), L.coxa, M.deg),
-    },
-    {
-      id: 'tronco', label: 'Tronco', unit: '°',
-      evaluate(rep, L, M) {
-        const lean = atMost(rep.max('trunk'), L.tronco, M.deg);
-        const bottom = rep.atBottom('trunk');
-        const peak = rep.max('trunk', rep.bottomEnd, rep.bottomEnd + rep.ascent * 0.6);
-        const drop = atMost(bottom === null || peak === null ? null : peak - bottom, L.quadrilSobe, M.deg);
-        if (drop.status === 'corrigir') return { ...drop, cue: 'Suba o peito junto com o quadril.' };
-        if (lean.status === 'ok' && drop.status !== 'ok') return drop;
-        return { ...lean, cue: 'Peito mais alto.' };
-      },
-    },
-    {
-      id: 'joelhos', label: 'Joelhos', unit: '°', cue: 'Leve o quadril mais para trás.',
-      evaluate: (rep, L, M) => atMost(rep.max('tibia'), L.canela, M.deg),
-    },
-    {
-      id: 'calcanhar', label: 'Calcanhar', unit: '°', cue: 'Mantenha o calcanhar no chão.', optional: true,
-      evaluate: (rep, L, M) => atMost(rep.heelRise(L.calcanhar), L.calcanhar, M.deg),
-    },
-    tempoCheck,
-  ],
+  checks: [depthCheck(), trunkCheck(), shinCheck(), heelCheck(), tempoCheck],
 
   setup: [
     'Celular na vertical, a uns 3 m de você. A altura não precisa ser exata; importa não o inclinar mais que uns 15°. Se precisar inclinar, deixe-o mais baixo.',

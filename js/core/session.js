@@ -5,9 +5,12 @@ import { assess, pickSide } from './quality.js';
 import { RepDetector } from './rep.js';
 import { evaluateRep } from './checks.js';
 
-const CALIBRATION_S = 0.6;   // tempo parado em pé
+const CALIBRATION_S = 0.6;   // tempo parado na posição inicial
 const LOST_RESET_S = 3;      // sem visão por este tempo: recalibra
 const LOST_WARN_S = 1;       // avisa que não está vendo
+
+/** Posição inicial em pé. Um exercício pode trazer a sua em `startPose` (com o aviso em `startReason`). */
+const standingPose = (m) => m.kneeFlexion < 25 && m.trunk < 25 && m.trunk > -20 && m.hipFlexion < 35;
 
 export class Session {
   /** options: { minVisibility, lengthTolerance, marginDeg, marginSec } (lidos a cada quadro) */
@@ -29,8 +32,8 @@ export class Session {
   /** landmarks: 33 pontos normalizados ou null. t em segundos. */
   push(t, landmarks, aspect) {
     const events = [];
-    if (landmarks && !this.base) this.side = pickSide(landmarks);
-    const q = assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base });
+    if (landmarks && !this.base) this.side = pickSide(landmarks, { split: this.exercise.split, aspect });
+    const q = assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split });
     let m = null;
     if (q.points) {
       m = measure(q.points, this.base?.dir ?? facing(q.points));
@@ -47,10 +50,9 @@ export class Session {
   }
 
   #calibrate(t, q, m, events) {
-    const standing = q.ok && m.kneeFlexion < 25 && m.trunk < 25 && m.trunk > -20 && m.hipFlexion < 35;
-    if (!standing) {
+    if (!q.ok || !(this.exercise.startPose ?? standingPose)(m)) {
       this.window = [];
-      if (q.ok) this.frame = { ...this.frame, ok: false, reason: 'fiqueEmPe' };
+      if (q.ok) this.frame = { ...this.frame, ok: false, reason: this.exercise.startReason ?? 'fiqueEmPe' };
       return;
     }
     this.window.push({ t, m, len: q.len, hip: q.points.hip, dir: facing(q.points), side: this.side });

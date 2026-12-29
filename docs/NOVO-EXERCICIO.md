@@ -8,6 +8,8 @@
 | Campo | Para quê |
 |---|---|
 | `id`, `name`, `short` | Identificação. Não mude o `id` depois: os limites ajustados são guardados por ele. |
+| `machine` | Nome em inglês na máquina, igual ao da Speediance. Vários nomes: separe com ` · `. É por ele que o treino do dia acha o módulo. |
+| `spoken` | Opcional. Nome curto para a voz, se `name` for longo. |
 | `notSeen` | O que a câmera de lado não consegue avaliar neste exercício. |
 | `signal(m)` | Ângulo que **cresce** na descida. É com ele que se conta. |
 | `reps` | `start`: começou. `end`: voltou. `minRange`: menos que isto não conta. Em graus acima da posição em pé. |
@@ -17,6 +19,11 @@
 | `setup` | Dicas de posição. |
 
 Medidas em `m`: `kneeFlexion`, `hipFlexion`, `trunk`, `tibia`, `thigh`, `heelRise` (definidas em `js/core/geometry.js`).
+
+Agachamentos: os critérios comuns estão em `js/core/agachar.js`. Com passada, use `split: true` (mede a perna da frente),
+`startPose` (posição inicial) e `startReason` (aviso, definido em `REASONS`).
+
+Todo nome da máquina que ainda não tem módulo precisa de tradução em `js/nomes.js`.
 
 Cada critério devolve `atMost(valor, limite, margem)` ou `atLeast(...)`. A repetição oferece
 `rep.atBottom('trunk')`, `rep.max('trunk')`, `rep.min('trunk')`, `rep.descent`, `rep.pause`, `rep.ascent` e `rep.total`.

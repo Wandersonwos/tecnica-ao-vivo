@@ -5,6 +5,7 @@ import { atMost, atLeast, tempoCheck, tempoLimits } from '../core/checks.js';
 export default {
   id: 'terra-romeno',
   name: 'Levantamento terra romeno',
+  machine: 'Barbell Romanian Deadlift · Dual-Handle Romanian Deadlift',
   short: 'Terra romeno',
   notSeen: 'O modelo não tem pontos na coluna: o app não consegue dizer se a lombar arredondou.',
 

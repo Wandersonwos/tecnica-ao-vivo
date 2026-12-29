@@ -1,6 +1,6 @@
 // Decide se um quadro serve para medir. Na dúvida, o quadro é recusado:
 // é melhor dizer "não vi" do que aprovar uma execução que não foi vista.
-import { sidePoints, lengths, dist, POINTS, POINT_NAMES } from './geometry.js';
+import { sidePoints, lengths, dist, facing, POINTS, POINT_NAMES } from './geometry.js';
 
 export const REQUIRED = ['shoulder', 'hip', 'knee', 'ankle'];
 
@@ -12,16 +12,24 @@ export const REASONS = {
   naoLateral: { screen: 'Fique de lado para a câmera', voice: 'Fique de lado para a câmera.' },
   incoerente: { screen: 'Medida não confiável: algo tapa o corpo', voice: 'Algo está tapando o seu corpo.' },
   fiqueEmPe: { screen: 'Fique em pé e parado um instante', voice: 'Fique em pé, parado, para começar.' },
+  fiqueNaPassada: { screen: 'Fique em cima, na passada, e parado um instante', voice: 'Fique em cima, na passada, parado, para começar.' },
+  passada: { screen: 'Ponha um pé bem à frente do outro', voice: 'Ponha um pé bem à frente do outro.' },
   lento: { screen: 'Celular lento: poucas imagens por segundo', voice: 'O celular está lento. Use o modelo leve.' },
 };
 
-export function pickSide(landmarks) {
+const MIN_STRIDE = 0.5; // distância entre os tornozelos, em canelas, para dizer qual perna está à frente
+
+/** Lado a medir: o mais visível ou, nos exercícios com passada (`split`), o da perna da frente. */
+export function pickSide(landmarks, { split = false, aspect = 1 } = {}) {
   const score = (s) => REQUIRED.reduce((sum, n) => sum + (landmarks[POINTS[s][n]].visibility ?? 0), 0);
-  return score('left') >= score('right') ? 'left' : 'right';
+  const seen = score('left') >= score('right') ? 'left' : 'right';
+  if (!split) return seen;
+  const l = sidePoints(landmarks, 'left', aspect), r = sidePoints(landmarks, 'right', aspect);
+  return (l.ankle.x - r.ankle.x) * facing(seen === 'left' ? l : r) >= 0 ? 'left' : 'right';
 }
 
 /** Devolve { ok, reason, hidden[], points, len }. `base` é a calibração em pé (ou null). */
-export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance }) {
+export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance, split = false }) {
   if (!landmarks) return { ok: false, reason: 'semPessoa', hidden: [] };
   const points = sidePoints(landmarks, side, aspect);
   const len = lengths(points);
@@ -42,6 +50,15 @@ export function assess(landmarks, { side, aspect, base, minVisibility, lengthTol
   const l = sidePoints(landmarks, 'left', aspect), r = sidePoints(landmarks, 'right', aspect);
   const ref = base ? base.len.trunk : len.trunk;
   if (Math.max(dist(l.shoulder, r.shoulder), dist(l.hip, r.hip)) / ref > 0.45) return result('naoLateral');
+
+  // Com passada, a perna medida tem de continuar à frente. Trocar de perna obriga a calibrar de novo.
+  if (split) {
+    const back = side === 'left' ? r : l;
+    const seen = back.ankle.v >= minVisibility;
+    if (!base && !seen) return result('pontosOcultos', ['tornozelo de trás']);
+    const stride = (points.ankle.x - back.ankle.x) * (base?.dir ?? facing(points)) / (base ?? { len }).len.shank;
+    if (seen && stride < MIN_STRIDE) return result('passada');
+  }
 
   // O modelo inventa pontos tapados e pode dar-lhes visibilidade alta. Mas ossos não
   // mudam de tamanho: se um segmento encolhe ou estica muito, o ponto está errado.

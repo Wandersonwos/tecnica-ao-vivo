@@ -1,0 +1,70 @@
+// Nome em português de cada exercício, a partir do nome em inglês que aparece na máquina.
+import { exercises } from './exercises/index.js';
+import { clean } from './core/treino.js';
+
+const key = (s) => clean(s).toLowerCase();
+const NAMES = Object.fromEntries(Object.entries({
+  'Dynamic Shoulder Circles': 'Círculos de ombro',
+  'Dynamic Standing Hip Circles': 'Círculos de quadril em pé',
+  'Dynamic Downward Dog with Heel Raises': 'Cachorro olhando para baixo, com elevação dos calcanhares',
+  'Mat Cat & Cow': 'Gato e vaca',
+  'Standing Cable External Rotation': 'Rotação externa em pé, no cabo',
+  'Barbell Bench Press': 'Supino reto com barra',
+  'Incline Barbell Bench Press': 'Supino inclinado com barra',
+  'Barbell Narrow Grip Bench Press': 'Supino com pegada fechada',
+  'Barbell Bent Over Row': 'Remada curvada com barra',
+  'Dual-Handle Bent-Over Row': 'Remada curvada com manoplas',
+  'Standing Barbell Biceps Curl': 'Rosca direta com barra',
+  'Standing Dual-Handle Lateral Raise': 'Elevação lateral',
+  'Kneeling Tricep Rope Crunch': 'Abdominal ajoelhado com corda',
+  'Kneeling Barbell Lat Pulldown': 'Puxada alta ajoelhado',
+  'Seated Dual-Handle Lat Pulldown': 'Puxada alta sentado',
+  'Standing Tricep Rope Pushdown': 'Tríceps na corda',
+  'Bent-Over Tricep Rope Straight Arm Pulldown': 'Puxada com braços estendidos, na corda',
+  'Seated Barbell Shoulder Press': 'Desenvolvimento sentado com barra',
+  'Seated Alternating Shoulder Press': 'Desenvolvimento alternado sentado',
+  'Bent-Over Dual-Handle Reverse Fly': 'Crucifixo inverso',
+  'Standing Horizontal Woodchops': 'Rotação de tronco no cabo',
+  'Standing Dual-Handle Chest Press': 'Supino em pé, no cabo',
+  'Standing Tricep Rope Face Pull (Rear Delts)': 'Face pull com corda',
+  'Pallof Press': 'Pallof press',
+  'Belt Hip Thrust': 'Elevação de quadril com cinto',
+  'Supine Hip Thrust': 'Elevação de quadril deitado',
+  'Dead Bug': 'Inseto morto',
+  'Bird Dog': 'Perdigueiro',
+  'Bodyweight Plank': 'Prancha',
+  'Bridge With Leg Extension': 'Ponte com extensão de perna',
+  'Dual-Handle Thruster': 'Agachamento com desenvolvimento',
+  'Punch With Speed': 'Socos rápidos',
+  'Dynamic Whole Body Rotation (Boxing)': 'Rotação do corpo, estilo boxe',
+  'Sprinter Arm Swing': 'Braços de corredor',
+  'Mat Knee Pressure': 'Pressão nos joelhos',
+  'Mat Lying Toe Taps': 'Toques de ponta de pé, deitado',
+  'Mat Shoulder Bridg': 'Ponte de ombros',
+  'Mat Shoulder Bridge': 'Ponte de ombros',
+  'Mat Side-Lying Clam': 'Concha, deitado de lado',
+  'Mat Side Knee Plank': 'Prancha lateral com joelhos',
+  'Mat Open Book': 'Livro aberto',
+  'Mat Swimming': 'Natação',
+  'Mat Standing Roll Down & Up': 'Enrolar e desenrolar a coluna, em pé',
+  'Mat Scapula Isolation': 'Isolamento das escápulas',
+  'Mat Single-Leg Circle': 'Círculos com uma perna',
+  'Mat Side-Leg Lift': 'Elevação lateral da perna',
+  'Mat Low Swan': 'Cisne baixo',
+  'Mat Mermaid': 'Sereia',
+  'Standing Quad Stretch': 'Alongamento de quadríceps em pé',
+  'Chest Stretch': 'Alongamento de peitoral',
+  'Shoulder Stretch': 'Alongamento de ombro',
+  'Triceps Stretch': 'Alongamento de tríceps',
+  'Lat Stretch': 'Alongamento de dorsal',
+  'Hamstring Stretch': 'Alongamento de posterior de coxa',
+  'Hip Flexor Stretch': 'Alongamento de flexores do quadril',
+  'Glutes Stretch': 'Alongamento de glúteos',
+  'Spinal Stretch': 'Alongamento da coluna',
+}).map(([k, v]) => [key(k), v]));
+
+const byMachine = new Map(exercises.flatMap((ex) => ex.machine.split('·').map((m) => [key(m), ex])));
+
+/** Módulo que avalia este exercício, ou null se a câmera ainda não o avalia. */
+export const exerciseFor = (machine) => byMachine.get(key(machine)) ?? null;
+export const nameOf = (machine) => exerciseFor(machine)?.spoken ?? NAMES[key(machine)] ?? exerciseFor(machine)?.name ?? clean(machine);

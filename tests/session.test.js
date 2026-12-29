@@ -6,7 +6,9 @@ import { defaultLimits } from '../js/settings.js';
 import { framingHint } from '../js/core/framing.js';
 import { series, landmarks, ASPECT, STAND } from './skeleton.js';
 
-const [squat, rdl] = exercises;
+const byId = (id) => exercises.find((e) => e.id === id);
+const squat = byId('agachamento-barra-atras'), rdl = byId('terra-romeno');
+const free = byId('agachamento-livre'), goblet = byId('agachamento-goblet'), box = byId('agachamento-caixa'), split = byId('agachamento-passada');
 const OPT = { minVisibility: 0.6, lengthTolerance: 0.27, marginDeg: 5, marginSec: 0.2 };
 const SQ = { knee: 118, tibia: 30, trunk: 42 };       // coxa a +2° da paralela
 const RD = { knee: 25, tibia: 0, trunk: 60 };         // quadril a 85°
@@ -127,10 +129,64 @@ test('meio agachamento de ajuste não conta; movimento em pé não conta', () =>
   assert.equal(run(squat, series({ knee: 35, tibia: 15, trunk: 15 })).s.reps.length, 0);
   assert.equal(run(rdl, series({ knee: 10, tibia: 3, trunk: 20 })).s.reps.length, 0);
 });
+/* ---------- Outros agachamentos ---------- */
+const BOX = { knee: 105, tibia: 18, trunk: 40 };
+const SP = { knee: 98, tibia: 12, trunk: 12 }, SPTOP = { knee: 18, tibia: 5, trunk: 5 };
+const lunge = (bottom, opt = {}) => series(bottom, { stand: SPTOP, top: SPTOP, ...opt, view: { front: 'left', ...opt.view } });
+const GOOD = [
+  [free, SQ, series], [goblet, { ...SQ, trunk: 32 }, series], [box, BOX, series], [split, SP, lunge],
+];
+for (const [ex, good, make] of GOOD) {
+  test(`${ex.id}: boa execução, dos dois lados`, () => {
+    for (const dir of [1, -1]) assert.deepEqual(run(ex, make(good, { view: { dir, noise: 0.002 } })).verdicts, ['boa', 'boa', 'boa']);
+  });
+  test(`${ex.id}: cada defeito é apontado`, () => {
+    const tibia = ex.limits.canela.default + 12;
+    assert.equal(status(run(ex, make({ ...good, knee: 62 + good.tibia })).last, 'amplitude'), 'corrigir');
+    assert.equal(status(run(ex, make({ ...good, trunk: ex.limits.tronco.default + 12 })).last, 'tronco'), 'corrigir');
+    assert.equal(status(run(ex, make({ ...good, tibia, knee: 88 + tibia })).last, 'joelhos'), 'corrigir');
+    assert.equal(status(run(ex, make({ ...good, heel: 25 })).last, 'calcanhar'), 'corrigir');
+    assert.equal(status(run(ex, make(good, { down: 0.5 })).last, 'ritmo'), 'corrigir');
+    const shape = (p, { c, f, down, hold, up }) => {
+      const u = c === null ? 0 : (c - down - hold) / up;
+      return u > 0 && u < 0.7 ? { ...p, trunk: 15 + 24 * Math.sin((Math.PI * u) / 0.7) } : { ...p, trunk: Math.min(p.trunk, 15) };
+    };
+    assert.equal(status(run(ex, make({ ...good, trunk: 15 }, { shape })).last, 'tronco'), 'corrigir');
+  });
+  test(`${ex.id}: joelho tapado no fundo nunca é "boa"`, () => {
+    const alter = (lm, { f }) => { if (f > 0.85) lm[25].visibility = 0.2; return lm; };
+    assert.deepEqual(run(ex, make(good, { alter })).verdicts, ['naoAvaliada', 'naoAvaliada', 'naoAvaliada']);
+  });
+}
+test('caixa: pausa sentada não reprova', () => {
+  assert.deepEqual(run(box, series(BOX, { hold: 2 })).verdicts, ['boa', 'boa', 'boa']);
+});
+test('passada: mede a perna da frente, mesmo que a de trás esteja mais visível', () => {
+  const { s, verdicts } = run(split, lunge(SP, { view: { front: 'right' } }));
+  assert.equal(s.side, 'right'); assert.deepEqual(verdicts, ['boa', 'boa', 'boa']);
+});
+test('passada: com os pés juntos avisa e não conta', () => {
+  const { s, events } = run(split, series(SP));
+  assert.equal(s.reps.length, 0); assert.equal(events[0].reason, 'passada');
+});
+test('passada: tornozelo de trás tapado não deixa começar', () => {
+  const alter = (lm) => { lm[28].visibility = 0.1; return lm; };
+  const { s, events } = run(split, lunge(SP, { alter }));
+  assert.equal(s.reps.length, 0); assert.deepEqual(events[0].hidden, ['tornozelo de trás']);
+});
+test('passada: trocar de perna recalibra e mede a outra', () => {
+  const frames = [...lunge(SP, { reps: 1 })];
+  const t0 = frames.at(-1).t + 0.05;
+  for (const f of lunge(SP, { reps: 1, lead: 5, view: { front: 'right' } })) frames.push({ t: t0 + f.t, lm: f.lm });
+  const { s, events, verdicts } = run(split, frames);
+  assert.deepEqual(verdicts, ['boa', 'boa']); assert.equal(s.side, 'right');
+  assert.ok(events.some((e) => e.type === 'recalibrar'));
+});
+
 test('módulos de exercício têm tudo o que o app usa', () => {
   const ids = new Set();
   for (const ex of exercises) {
-    assert.ok(ex.id && ex.name && ex.short && ex.notSeen && ex.setup.length); assert.ok(!ids.has(ex.id)); ids.add(ex.id);
+    assert.ok(ex.id && ex.name && ex.machine && ex.short && ex.notSeen && ex.setup.length); assert.ok(!ids.has(ex.id)); ids.add(ex.id);
     for (const l of Object.values(ex.limits)) assert.ok(l.label && l.why && l.min <= l.default && l.default <= l.max && l.step > 0);
     for (const c of ex.checks) assert.ok(c.id && c.label && c.evaluate);
     assert.ok(ex.reps.end < ex.reps.start && ex.reps.start < ex.reps.minRange);

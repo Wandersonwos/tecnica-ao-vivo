@@ -1,7 +1,8 @@
 # Técnica ao Vivo
 
 App web (PWA) que conta repetições e avalia a execução pela câmera, ao vivo, com voz e tela em português.
-Exercícios: agachamento com barra atrás e levantamento terra romeno, filmados de lado.
+Exercícios avaliados, todos filmados de lado: agachamento com barra atrás, sem carga, goblet, na caixa e com passada,
+e levantamento terra romeno. Os outros entram no treino do dia sem avaliação.
 
 ## Publicar no GitHub Pages
 
@@ -11,6 +12,16 @@ Exercícios: agachamento com barra atrás e levantamento terra romeno, filmados 
 4. Menu do Chrome → *Instalar app*. Espere aparecer "Pronto para usar sem internet" (são cerca de 24 MB).
 
 O arquivo `.nojekyll` é oculto; se ele não subir, não faz mal. Em conta gratuita, o Pages exige repositório público.
+
+## Treino do dia
+
+O app mostra o treino do dia na ordem da máquina e o conduz por voz: conta a série, marca o descanso e chama o próximo.
+Depois de posicionar o celular, não é preciso tocar nele. Nos exercícios ainda sem avaliação, os de tempo seguem o
+relógio e, nos de repetições, um braço esticado para cima por 2 segundos avisa que terminou.
+
+Os treinos chegam por um link, gerado no computador com `node ferramentas/gerar-link.mjs privado/treinos.json`.
+Eles vão depois do `#` do endereço, parte que o navegador não envia ao servidor, e ficam só no aparelho.
+A pasta `privado/` é ignorada pelo Git. Se o treino mudar, gere outro link.
 
 ## Filmar
 
@@ -41,7 +52,7 @@ considera boa, use *Analisar um vídeo do celular* e compare os ângulos com os 
 
 ## O que já foi testado, e o que falta
 
-- 21 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
+- 47 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
 - Modelo real sobre um manequim desenhado com ângulos conhecidos, nos dois exercícios: erros de até uns 5°.
 - Modelo real em 10 clipes de agachamento sem carga de pessoas (conjunto UCF101, 240p, não incluídos aqui).
   Nos sete de lado: dois bem avaliados, três contados mas marcados "não avaliada" e dois em que o modelo se perdeu

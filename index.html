@@ -22,6 +22,29 @@
     <p>A câmera conta e avalia. O vídeo não sai do celular.</p>
   </header>
 
+  <section id="dia" aria-labelledby="dia-nome" hidden>
+    <div id="perfis" role="radiogroup" aria-label="Quem vai treinar"></div>
+    <h2 id="dia-nome"></h2>
+    <p id="dia-data" class="note"></p>
+    <button id="comecar-treino" class="primary" type="button">Começar treino</button>
+    <p id="dia-fim" class="note" hidden>Treino concluído. <button id="recomecar-dia" class="quiet" type="button">Recomeçar</button></p>
+    <ol id="lista-dia"></ol>
+    <p class="note">Posicione o celular de lado e deixe-o lá: o app conta, descansa e avisa o próximo por voz.
+      Nos exercícios sem câmera, levante um braço esticado por 2 segundos quando terminar.</p>
+    <div class="options"><label>Outro treino <select id="outro-treino"></select></label></div>
+  </section>
+
+  <details id="importar">
+    <summary>Atualizar treinos</summary>
+    <label for="importar-link">Cole aqui o link dos treinos</label>
+    <input id="importar-link" type="text" autocomplete="off" spellcheck="false">
+    <button id="importar-botao" class="quiet" type="button">Importar</button>
+    <p id="importar-aviso" class="note" role="status"></p>
+    <p id="importado" class="note"></p>
+  </details>
+
+  <details id="avulso">
+  <summary>Um exercício só</summary>
   <section aria-labelledby="t-ex">
     <h2 id="t-ex">Exercício</h2>
     <div id="lista-exercicios" class="choices" role="radiogroup" aria-labelledby="t-ex"></div>
@@ -32,6 +55,8 @@
     <ul id="dicas"></ul>
     <p id="nao-ve" class="note"></p>
   </section>
+  <div class="actions"><button id="comecar" class="primary" type="button">Começar série</button></div>
+  </details>
 
   <section aria-labelledby="t-opc" class="options">
     <h2 id="t-opc">Opções</h2>
@@ -48,7 +73,6 @@
   </section>
 
   <div class="actions">
-    <button id="comecar" class="primary" type="button">Começar série</button>
     <button class="quiet" type="button" data-diag>Diagnóstico e limites</button>
   </div>
   <p id="offline" class="note" role="status"></p>
@@ -66,7 +90,9 @@
     <div id="medidor" aria-hidden="true"><i></i></div>
     <p id="recado" role="status" data-status="na">Abrindo a câmera…</p>
     <ul id="criterios"></ul>
+    <p id="depois" hidden></p>
     <div class="actions row">
+      <button id="proximo" class="quiet" type="button" hidden>Próximo</button>
       <button id="terminar" class="primary" type="button">Terminar série</button>
       <button class="quiet" type="button" data-diag>Diagnóstico</button>
     </div>

@@ -12,7 +12,8 @@ PWA sem build que conta repetições e avalia a execução pela câmera. Leia an
 - Um módulo por exercício. Pesquisar referências antes de definir limites, registrar em `docs/REFERENCIAS.md`
   o que é da fonte e o que é escolha do app, e dizer o que foi lido só no resumo.
 - Não copiar código sem licença.
-- Speediance por MCP: só leitura (`saved_workouts`, `saved_workout_detail`). Não alterar treinos nem perfis.
+- Speediance por MCP: só leitura (`saved_workouts`, `saved_workout_detail`, `scheduled_workouts`). Não alterar treinos nem perfis.
+- Treinos e links ficam em `privado/`, que o Git ignora. Antes de cada commit, confira com `git status` que nada dali entrou.
 
 ## Testar
 
@@ -27,24 +28,27 @@ Para mudar a versão do MediaPipe: altere a Action, o `SHA256SUMS` e o nome do c
 
 ## Estado
 
-Prontos: agachamento com barra atrás e terra romeno, ambos em pé e de lado.
+Prontos, de lado: agachamento com barra atrás, terra romeno e a parte 1a (sem carga, goblet, caixa, passada).
+
+Treino do dia:
+
+- `js/core/treino.js`: formato do link, validação e lista de séries. `js/core/guia.js`: conduz o treino sem toque. `js/dia.js`: tela inicial.
+- `js/nomes.js`: nome em inglês da máquina → módulo e nome em português.
+- Novo link: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis, atualizar `privado/treinos.json` (sem cargas) e rodar `ferramentas/gerar-link.mjs`.
+- Falta o usuário confirmar no celular: o sinal do braço, os tempos de aviso e preparo no início de `guia.js`, se o
+  relógio acompanha o da máquina e os quatro agachamentos novos.
 
 ## Próximo passo: mais exercícios
 
-Antes de pesquisar, confirme pelo MCP da Speediance os nomes exatos em inglês e o que falta na lista
-(Pilates, HIIT, aquecimento, alongamentos). Depois pesquise a execução de cada um e acrescente em partes,
-para o usuário testar cada uma no celular. A classificação abaixo é uma previsão, ainda sem pesquisa nem teste.
+Os nomes foram confirmados no MCP. Acrescente em partes, para o usuário testar cada uma no celular: pesquisar, criar o
+módulo, testar, registrar as referências. A classificação é uma previsão, ainda sem pesquisa.
 
-| Parte | Exercícios | O que falta no núcleo |
+| Parte | Exercícios (nome na máquina) | O que falta no núcleo |
 |---|---|---|
-| 1. Em pé, de lado | Goblet Squat, Dual-Handle Box Squat, Bodyweight Squat, Bulgarian Split Squat, Bent-Over Row, Barbell Curl, Rope Triceps Pushdown, Straight-Arm Pulldown | Ângulos de cotovelo e ombro em `geometry.js`; exigir pontos do braço por exercício em `quality.js`; escolher a perna da frente no búlgaro; repetição que começa subindo |
-| 2. De frente | Lateral Raise, Reverse Fly, Face Pull, Lat Pulldown | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados |
-| 3. Banco e chão | Bench Press, Incline Bench Press, Close-Grip Bench Press, Chest Press, Shoulder Press, Seated Shoulder Press, Hip Thrust, Glute Bridge, Bridge With Leg Extension, Dead Bug, Kneeling Tricep Rope Crunch | Posição inicial definida pelo exercício (hoje `#calibrate` exige a pessoa em pé) |
-| 4. Parados | Bodyweight Plank, Pallof Press, Downward Dog, alongamentos de peitoral, tríceps e quadríceps | Modo cronômetro com avaliação de postura |
-| 5. Rotação e coluna | Cable External Rotation, Cable Woodchop, Cat & Cow, Shoulder Circles, Hip Circles | Modo guiado, sem nota; a câmera não mede bem rotação nem coluna |
+| 1b. Em pé, de lado, braços | Barbell Bent Over Row, Dual-Handle Bent-Over Row, Standing Barbell Biceps Curl, Standing Tricep Rope Pushdown, Bent-Over Tricep Rope Straight Arm Pulldown, Standing Dual-Handle Chest Press, Dual-Handle Thruster | Ângulos de cotovelo e ombro em `geometry.js`; exigir pontos do braço por exercício em `quality.js`; repetição que começa subindo |
+| 2. De frente | Standing Dual-Handle Lateral Raise, Bent-Over Dual-Handle Reverse Fly, Standing Tricep Rope Face Pull (Rear Delts), Kneeling Barbell Lat Pulldown, Seated Dual-Handle Lat Pulldown | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados. Exige virar o corpo ou mudar o celular no meio do treino: ver antes se a vista de lado basta |
+| 3. Banco e chão | Barbell Bench Press, Incline Barbell Bench Press, Barbell Narrow Grip Bench Press, Seated Barbell Shoulder Press, Seated Alternating Shoulder Press, Belt Hip Thrust, Supine Hip Thrust, Mat Shoulder Bridg, Bridge With Leg Extension, Dead Bug, Bird Dog, Kneeling Tricep Rope Crunch, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
+| 4. Parados | Bodyweight Plank, Mat Side Knee Plank, Pallof Press, Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Avaliar postura durante o tempo; o cronômetro já existe em `guia.js` |
+| 5. Só guiados, sem nota | Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles, Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing | Nada: já funcionam no treino guiado. A câmera não mede bem rotação nem coluna |
 
-Também previsto:
-
-- Perfis no app (nomes digitados pelo usuário, guardados só no aparelho), cada um com seus treinos e limites.
-  `settings.limits` hoje é único; migre sem perder os ajustes já feitos.
-- Agrupar a tela inicial por treino, porque a lista simples não serve para uns 40 exercícios.
+Também previsto: limites separados por perfil. `settings.limits` hoje é único; migre sem perder os ajustes já feitos.
