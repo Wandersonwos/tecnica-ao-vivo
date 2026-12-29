@@ -1,0 +1,39 @@
+# Baixa o MediaPipe e os modelos das fontes oficiais, confere e grava no repositório.
+# Só roda quando SHA256SUMS ou este arquivo mudam, ou à mão na aba Actions.
+name: Binários
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [SHA256SUMS, .github/workflows/binarios.yml]
+permissions:
+  contents: write
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          (cd "$tmp" && npm pack @mediapipe/tasks-vision@1.5.0 && tar xzf ./*.tgz)
+          mkdir -p vendor/mediapipe/wasm models
+          cp "$tmp"/package/{vision_bundle.mjs,LICENSE,NOTICE} vendor/mediapipe/
+          cp "$tmp"/package/wasm/vision_wasm_internal.{js,wasm} vendor/mediapipe/wasm/
+          for m in lite full; do
+            curl -fsSL -o "models/pose_landmarker_$m.task" \
+              "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_$m/float16/1/pose_landmarker_$m.task"
+          done
+      - name: Conferir
+        run: sha256sum -c SHA256SUMS
+      - name: Ícones
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          for s in 192 512; do rsvg-convert -w $s -h $s icons/icon.svg -o icons/icon-$s.png; done
+      - name: Gravar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor models icons
+          git diff --cached --quiet || { git commit -m "Adiciona MediaPipe, modelos e ícones"; git pull --rebase; git push; }
