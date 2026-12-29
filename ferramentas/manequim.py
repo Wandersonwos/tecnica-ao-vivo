@@ -2,14 +2,16 @@
 # Precisa de Python com Pillow e do ffmpeg.
 # uso: python3 ferramentas/manequim.py squat|rdl saida.webm "[(joelho,canela,tronco), ...]" [previa.png]
 # braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
+# livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
+# Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
-import math,sys,subprocess
+import math,os,sys,subprocess
 from PIL import Image,ImageDraw,ImageFilter
-W,H=720,960;S=2;PX=W*0+330
+W,H=720,960;S=2;PX=float(os.environ.get('MANEQUIM_ESCALA',330));OX=float(os.environ.get('MANEQUIM_X',0))
 R=math.pi/180;L=1.8;SH,TH,TR=.246*L,.245*L,.288*L
 def frame(knee,tibia,trunk,ex,bg,arm=None):
     im=bg.copy();d=ImageDraw.Draw(im)
-    P=lambda x,y:((W*.5+x*PX+(-30))*S,(H*.93-y*PX)*S)
+    P=lambda x,y:((W*.5+(x+OX)*PX+(-30))*S,(H*.93-y*PX)*S)
     def limb(a,b,ra,rb,c):
         (x1,y1),(x2,y2)=P(*a),P(*b);n=40
         for i in range(n+1):
@@ -43,7 +45,7 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     limb(Hh,(Hh[0]+(K[0]-Hh[0])*.72,Hh[1]+(K[1]-Hh[1])*.72),.105,.078,sh)
     limb((Hh[0]+(K[0]-Hh[0])*.72,Hh[1]+(K[1]-Hh[1])*.72),K,.07,.06,skin)
     # pescoço e cabeça
-    hu=trunk*.6*R;N=(Sx[0]+u[0]*.05,Sx[1]+u[1]*.05);Q=(N[0]+math.sin(hu)*.19+.02,N[1]+math.cos(hu)*.19)
+    hu=trunk*(1 if abs(trunk)>60 else .6)*R;N=(Sx[0]+u[0]*.05,Sx[1]+u[1]*.05);Q=(N[0]+math.sin(hu)*.19+.02,N[1]+math.cos(hu)*.19)
     limb(N,Q,.055,.055,skin)
     x,y=P(*Q);r=.1*PX*S;d.ellipse([x-r*.95,y-r*1.2,x+r*.95,y+r*1.15],fill=skin)
     d.pieslice([x-r*1.02,y-r*1.28,x+r*.95,y+r*.95],150,320,fill=(45,30,25))
@@ -63,14 +65,22 @@ ex,out,reps=sys.argv[1],sys.argv[2],eval(sys.argv[3])
 p=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 15 -i - -c:v libvpx -b:v 3M -deadline realtime {out}".split(),stdin=subprocess.PIPE)
 st=(6,3,4)
 if ex=='braco': st,reps=reps[0],reps[1:]
+keys=reps if ex=='seq' else None
+if keys: st,reps=keys[0][1],[]
 def emit(f,b):
     q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q[:3],ex,bg,q[3:] or None).tobytes())
-for i in range(40):emit(0,reps[0])
+if not keys:
+    for i in range(40):emit(0,reps[0])
 for b in reps:
     for i in range(30):emit(ease(i/30),b)
     for i in range(4):emit(1,b)
     for i in range(20):emit(1-ease(i/20),b)
     for i in range(14):emit(0,b)
+if keys:
+    for (_,a),(sec,b) in zip(keys,keys[1:]):
+        for i in range(round(sec*15)):
+            f=ease(i/(sec*15));p.stdin.write(frame(*[x+(y-x)*f for x,y in zip(a,b)][:3],ex,bg,[x+(y-x)*f for x,y in zip(a,b)][3:]).tobytes())
+    reps=[keys[2][1]]
 p.stdin.close();p.wait()
 if len(sys.argv)>4: 
     a,b=(frame(*q[:3],ex,bg,q[3:] or None) for q in (st,reps[0]));c=Image.new('RGB',(W*2,H));c.paste(a,(0,0));c.paste(b,(W,0));c.save(sys.argv[4])

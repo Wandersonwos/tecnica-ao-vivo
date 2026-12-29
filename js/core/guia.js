@@ -6,12 +6,13 @@ const ANNOUNCE_S = 4;    // tempo para ouvir o nome do exercício antes de come�
 const PREPARE_S = 6;     // exercícios por tempo sem avaliação: folga para se posicionar
 const BLIND_START_S = 20; // por tempo, com avaliação: se não vir a pessoa, o relógio começa assim mesmo
 const IDLE_S = 20;       // parado depois de já ter repetições: a série acabou
+const OVERHEAD_HOLD_S = 4; // de lado, erguer a carga com o outro braço escondido parece o sinal
 const HOLD_S = 1.5;      // braço levantado
 
 /** Um braço esticado para cima, com o outro embaixo, por um instante: "terminei, próximo". */
 export class ArmSignal {
   constructor() { this.since = null; this.seen = null; this.armed = true; }
-  push(t, landmarks, aspect) {
+  push(t, landmarks, aspect, hold = HOLD_S) {
     if (!landmarks) return false;
     const arm = (side) => {
       const p = sidePoints(landmarks, side, aspect);
@@ -27,7 +28,7 @@ export class ArmSignal {
     }
     this.seen = t;
     this.since ??= t;
-    if (!this.armed || t - this.since < HOLD_S) return false;
+    if (!this.armed || t - this.since < hold) return false;
     this.armed = false; // só vale de novo depois de baixar o braço
     return true;
   }
@@ -55,7 +56,7 @@ export class Guide {
     const events = [];
     if (this.phase === 'fim') return events;
     if (this.phase === 'inicio') { this.#enter(t, events); return events; }
-    const signal = this.arm.push(t, landmarks, aspect);
+    const signal = this.arm.push(t, landmarks, aspect, this.session?.exercise?.overhead ? OVERHEAD_HOLD_S : HOLD_S);
 
     if (this.phase === 'descanso') {
       if (t >= this.endsAt || signal) { this.index++; this.#enter(t, events); }

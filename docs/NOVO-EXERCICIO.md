@@ -27,6 +27,13 @@ Braços: os critérios comuns estão em `js/core/bracos.js`. `points` diz quais 
 segmentos não podem mudar de tamanho, `pullsUp: true` troca descida por subida nos textos e `counts(rep)` recusa
 movimentos parecidos que não são repetição. Para o valor inicial use `rep.atRest`; `rep.atStart` já inclui parte do movimento.
 
+Empurrar: `js/core/empurrar.js`, com `reach` e `lift` (mão em % da coxa). Quadril, deitado ou no banco: `js/core/ponte.js`.
+`words` troca os nomes das fases, `reps.keep` guarda os segundos anteriores para `rep.untilPeak` (movimentos em duas partes)
+e `overhead: true` é obrigatório se os braços ficam no alto: sem ele, segurar a carga parece o sinal de "terminei".
+
+Para testar com o modelo real, gere poses livres com `ferramentas/manequim.py seq`. Um navegador em segundo plano entrega
+cerca de 1 imagem por segundo: passe o vídeo quadro a quadro.
+
 Todo nome da máquina que ainda não tem módulo precisa de tradução em `js/nomes.js`.
 
 Cada critério devolve `atMost(valor, limite, margem)` ou `atLeast(...)`. A repetição oferece

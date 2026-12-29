@@ -42,6 +42,8 @@ export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
  *  foot:   inclinação do pé; aumenta quando o calcanhar sobe
  *  elbowFlexion: 0 = braço esticado
  *  shoulderFlexion: braço em relação ao tronco; 0 = ao lado do corpo, + = para a frente, - = para trás
+ *  hipBend: como hipFlexion, mas com sinal; negativo = quadril além da linha ombro–joelho
+ * reach / lift: mão à frente / acima do ombro, em % do comprimento da coxa
  * ankleY: altura do tornozelo na imagem (cresce para baixo), na mesma unidade dos pontos
  */
 export function measure(p, dir) {
@@ -55,8 +57,16 @@ export function measure(p, dir) {
     foot: Math.atan2(p.toe.y - p.heel.y, Math.abs(p.toe.x - p.heel.x)) * DEG,
     elbowFlexion: 180 - angleAt(p.shoulder, p.elbow, p.wrist),
     shoulderFlexion: armToTrunk(p, dir),
+    hipBend: hipBend(p, dir),
+    reach: thighLen ? (100 * (p.wrist.x - p.shoulder.x) * dir) / thighLen : null,
+    lift: thighLen ? (100 * (p.shoulder.y - p.wrist.y)) / thighLen : null,
     ankleY: p.ankle.y,
   };
+}
+
+function hipBend(p, dir) {
+  const ux = p.hip.x - p.knee.x, uy = p.hip.y - p.knee.y, vx = p.shoulder.x - p.hip.x, vy = p.shoulder.y - p.hip.y;
+  return Math.atan2((ux * vy - uy * vx) * dir, ux * vx + uy * vy) * DEG;
 }
 
 /** Ângulo com sinal entre o braço e a linha ombro–quadril, de -180 a 180. */

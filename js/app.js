@@ -15,9 +15,13 @@ import { initDay, renderDay, pendingSteps, markDone, amount, sideText } from './
 const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('desenho');
 const VERDICT = { boa: 'Boa', atencao: 'No limite', corrigir: 'Corrigir', naoAvaliada: 'Não avaliada' };
-const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo' };
-/** Remada e rosca começam subindo. */
-const phaseText = (p) => PHASE[exercise.pullsUp ? { descida: 'subida', subida: 'descida' }[p] ?? p : p];
+const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando' };
+/** Remada e rosca começam subindo; ao empurrar para a frente, é ida e volta. */
+const phaseWords = (ex) => ex.words ?? (ex.pullsUp ? ['subida', 'descida'] : ['descida', 'subida']);
+const phaseText = (p) => {
+  const w = { descida: 0, subida: 1 }[p];
+  return w === undefined ? PHASE[p] : PHASE[phaseWords(exercise)[w]];
+};
 
 let exercise = exercises.find((e) => e.id === settings.exercise) ?? exercises[0];
 let limits = limitsFor(exercise);
@@ -410,7 +414,7 @@ function renderSummary() {
   $('descartar').hidden = !reps.length;
   const row = (tag, cells) => el('tr', {}, ...cells.map(([text, status]) => { const c = el(tag, { textContent: text }); if (status) c.dataset.status = status; return c; }));
   $('resumo-tabela').replaceChildren(...(reps.length ? [
-    el('thead', {}, row('th', [['Nº'], ['Resultado'], ...ex.checks.map((c) => [c.label]), [ex.pullsUp ? 'Subida / pausa / descida' : 'Descida / pausa / subida']])),
+    el('thead', {}, row('th', [['Nº'], ['Resultado'], ...ex.checks.map((c) => [c.label]), [phaseWords(ex).join(' / pausa / ').replace(/^./, (c) => c.toUpperCase())]])),
     el('tbody', {}, ...reps.map((r) => row('td', [
       [r.number], [VERDICT[r.verdict], r.verdict],
       ...r.checks.map((c) => [c.status === 'na' ? 'não visto' : fmt(c.value, c.unit), c.status]),

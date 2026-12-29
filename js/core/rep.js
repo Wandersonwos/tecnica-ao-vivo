@@ -8,7 +8,7 @@ const BOTTOM_WINDOW = 0.12, START_WINDOW = 0.3, REST_WINDOW = 0.2;
 export class Rep {
   constructor(samples, { base, topIncomplete, before = [] }) {
     this.samples = samples;
-    this.before = before.filter((s) => s.m);
+    this.before = before;
     this.good = samples.filter((s) => s.m);
     this.base = base;
     this.topIncomplete = topIncomplete;
@@ -41,7 +41,7 @@ export class Rep {
    * `atStart` já inclui parte do movimento. null se não foi vista.
    */
   atRest(key) {
-    return median([...this.before, this.good[0]].filter((s) => s.t >= this.start - REST_WINDOW).map((s) => s.m[key]));
+    return median([...this.before, this.good[0]].filter((s) => s.m && s.t >= this.start - REST_WINDOW).map((s) => s.m[key]));
   }
 
   /**
@@ -57,9 +57,19 @@ export class Rep {
     return lift >= 0.5 * 0.34 * Math.sin((rise * Math.PI) / 180) ? rise : null;
   }
 
+  /**
+   * Extremo desde o fim da repetição anterior até o ponto máximo desta (ver `keep`), para movimentos em duas partes.
+   * null se esse trecho não foi bem visto.
+   */
+  untilPeak(key, pick) {
+    const all = [...this.before, ...this.samples].filter((s) => s.t <= this.bottomTime);
+    const good = all.filter((s) => s.m);
+    return good.length < 0.8 * all.length ? null : this.extreme(key, pick, -Infinity, Infinity, good);
+  }
+
   /** Extremo com mediana de 3, para um quadro ruidoso não virar defeito. */
-  extreme(key, pick = Math.max, from = -Infinity, to = Infinity) {
-    const v = this.good.filter((s) => s.t >= from && s.t <= to).map((s) => s.m[key]).filter(Number.isFinite);
+  extreme(key, pick = Math.max, from = -Infinity, to = Infinity, samples = this.good) {
+    const v = samples.filter((s) => s.t >= from && s.t <= to).map((s) => s.m[key]).filter(Number.isFinite);
     if (!v.length) return null;
     if (v.length < 3) return median(v);
     let out = null;
@@ -89,7 +99,7 @@ export class Rep {
 }
 
 /**
- * config: { start, end, minRange } em graus acima da posição em pé.
+ * config: { start, end, minRange } em graus acima da posição em pé; `keep`: segundos guardados antes da repetição.
  * push(t, m) com m = null quando o quadro não é confiável.
  */
 export class RepDetector {
@@ -167,6 +177,6 @@ export class RepDetector {
   }
 
   #trim(t) {
-    if (this.phase === 'topo') while (this.samples.length && t - this.samples[0].t > 1.5) this.samples.shift();
+    if (this.phase === 'topo') while (this.samples.length && t - this.samples[0].t > (this.config.keep ?? 1.5)) this.samples.shift();
   }
 }

@@ -40,7 +40,7 @@ export class Session {
       const feet = Math.min(q.points.heel.v, q.points.toe.v) >= this.options.minVisibility;
       m.heelRise = feet && Number.isFinite(this.base?.foot) ? m.foot - this.base.foot : null;
       if (!feet) m.foot = null;
-      if (q.points.wrist.v < this.options.minVisibility) m.elbowFlexion = null;
+      if (q.points.wrist.v < this.options.minVisibility) Object.assign(m, { elbowFlexion: null, reach: null, lift: null });
     }
     this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, m };
 

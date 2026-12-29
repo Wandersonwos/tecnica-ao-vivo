@@ -10,5 +10,10 @@ import remada from './remada-curvada.js';
 import rosca from './rosca-direta.js';
 import triceps from './triceps-corda.js';
 import puxada from './puxada-bracos-estendidos.js';
+import supinoEmPe from './supino-em-pe.js';
+import desenvolvimento from './desenvolvimento-sentado.js';
+import thruster from './thruster.js';
+import elevacao from './elevacao-pelvica-banco.js';
+import ponte from './ponte.js';
 
-export const exercises = [agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada];
+export const exercises = [agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte];

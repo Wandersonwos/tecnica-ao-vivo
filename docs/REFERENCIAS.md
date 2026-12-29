@@ -87,6 +87,37 @@ da técnica, não como treino perdido.
 Nos braços a margem de erro é 5° maior que nas pernas. Num manequim com ângulos conhecidos, o modelo real errou até 12°
 no cotovelo e no braço. Com uma pessoa, barra e cabos na frente, o erro pode ser maior.
 
+## Empurrar: supino em pé, desenvolvimento sentado e thruster
+
+Não encontrei ângulos de cotovelo medidos nem tolerância para a inclinação do tronco. A posição da mão é medida em % do
+comprimento da coxa, porque com os cotovelos abertos os ângulos do braço enganam quando vistos de lado.
+
+| Exercício | Limite | Padrão | Base |
+|---|---|---|---|
+| Supino em pé | Cotovelo no fim | até 30° | **Fonte:** terminar quase sem travar [24]. **Escolha:** o número. |
+| Supino em pé | Mão na volta | até 50% à frente do ombro | **Fonte:** voltar até perto do peito [24]. **Escolha:** o número. |
+| Supino em pé, desenvolvimento | Balanço do tronco | 15° | **Fonte:** corpo estável [25]; inclinar-se para trás é o erro principal ao empurrar para cima [26]. **Escolha:** o número. |
+| Desenvolvimento, thruster | Cotovelo no alto | até 25° | **Fonte:** braços estendidos [27][28][29]. **Escolha:** a folga. |
+| Desenvolvimento | Mão embaixo | até 45% acima do ombro | **Fonte:** partir do alto do peito [28]. **Escolha:** aceitar a altura do queixo. |
+| Thruster | Coxa | até 10° acima da paralela | **Fonte:** quadril abaixo do joelho [29]. **Escolha:** aceitar perto da paralela. |
+| Thruster | Tronco | até 45° | **Escolha.** Igual ao goblet. |
+| Thruster | Joelho ao começar a empurrar | até 45° | **Fonte:** primeiro estender as pernas [29]. **Escolha:** o número. |
+
+## Elevação de quadril: no banco e no chão
+
+Nenhuma fonte lida traz ângulos medidos de joelho, canela ou tronco no alto. O ângulo do quadril do app é ombro–quadril–joelho; o dos
+laboratórios usa a bacia, e os dois não são equivalentes.
+
+| Exercício | Limite | Padrão | Base |
+|---|---|---|---|
+| Banco | Quadril dobrado no alto | até 20° | **Fonte:** tronco e coxa em linha [30]; um estudo parece medir cerca de 18° a menos [31] (só o trecho da busca). **Escolha:** o número. |
+| Chão | Quadril dobrado no alto | até 15° | **Fonte:** ombro, quadril e joelho em linha [32][33]. **Escolha:** a folga. |
+| Os dois | Quadril além da linha | até 15° | **Fonte:** cerca de 10° a mais é opcional [30]; excesso é erro [30][34]. **Escolha:** o número. |
+| Banco | Canela no alto | até 25° da vertical | **Fonte:** canela vertical, joelho a 90° [30]. **Escolha:** a folga. No chão não é avaliada: os estudos usam de 60 a 135° de propósito. |
+| Os dois | Volta | 0,5 s no trecho principal | **Fonte:** descida controlada, sem número [34]. **Escolha:** o número. |
+
+No manequim, o modelo real errou até cerca de 10° com a pessoa sentada ou deitada.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -123,5 +154,16 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 21. ACE, *Bent-over Row*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/) (lida por resumo)
 22. ExRx, *Cable Bent-over Pullover*. [Página](https://exrx.net/WeightExercises/LatissimusDorsi/CBBentoverPullover) (só o trecho da busca)
 23. *Barbell Pullover and Straight Arm Pulldown*, 2022. [MDPI](https://mdpi.com/2076-3417/12/21/11138) (lido por resumo)
+24. NFPT, *Standing Cable Presses*. [Artigo](https://nfpt.com/standing-cable-presses/) (orientação de treino, lida por resumo)
+25. Santana JC et al., 2007, supino em pé com cabo. [PDF](https://www.backfitpro.com/medical-scientific-articles/2007/Santana-and-McGill.pdf) (lido)
+26. Boyle, *Overhead Pressing*, versão ajoelhada. [Trecho](https://us.humankinetics.com/blogs/excerpt/overhead-pressing) (orientação de treino, lida por resumo)
+27. ACE, *Seated Overhead Press*, com halteres. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/45/seated-overhead-press/) (lida por resumo)
+28. Coratella G et al., 2022, desenvolvimento, 8 fisiculturistas. [Frontiers](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.825880/full) (lido em grande parte, por resumo; pode haver uma correção publicada, que não verifiquei)
+29. CrossFit, *The Thruster*. [Página](https://crossfit.com/essentials/the-thruster) (orientação de treino, lida por resumo)
+30. *Barbell Hip Thrust*, NSCA, 2011. [PDF](https://www.lookgreatnaked.com/articles/barbell_hip_thrust.pdf) (lido)
+31. *Bilateral and Unilateral Barbell Hip Thrust*, ISBS, 2020. [Resumo](https://commons.nmu.edu/isbs/vol38/iss1/140) (o ângulo veio só do trecho da busca)
+32. Kim, 2023, ponte com três ângulos de joelho. [JSSM](https://www.jssm.org/jssm-22-431.xml-Fulltext) (lido por resumo)
+33. Merrithew, *Shoulder Bridge Prep*, 2014. [Artigo](https://www.merrithew.com/blog/post/2014-11-20/matwork-shoulder-bridge-prep-exercise) (orientação de treino, lida por resumo)
+34. ACE, *Glute Bridge*. [Biblioteca de exercícios](https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/49/glute-bridge) (lida por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.
