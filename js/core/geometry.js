@@ -40,6 +40,7 @@ export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
  *  tibia:  inclinação da canela; 0 = vertical, + = joelho à frente do tornozelo
  *  thigh:  coxa em relação ao chão; 90 = em pé, 0 = paralela, negativo = quadril abaixo do joelho
  *  foot:   inclinação do pé; aumenta quando o calcanhar sobe
+ * ankleY: altura do tornozelo na imagem (cresce para baixo), na mesma unidade dos pontos
  */
 export function measure(p, dir) {
   const thighLen = dist(p.hip, p.knee);
@@ -50,6 +51,7 @@ export function measure(p, dir) {
     tibia: Math.atan2((p.knee.x - p.ankle.x) * dir, p.ankle.y - p.knee.y) * DEG,
     thigh: thighLen ? Math.asin(Math.max(-1, Math.min(1, (p.knee.y - p.hip.y) / thighLen))) * DEG : 0,
     foot: Math.atan2(p.toe.y - p.heel.y, Math.abs(p.toe.x - p.heel.x)) * DEG,
+    ankleY: p.ankle.y,
   };
 }
 

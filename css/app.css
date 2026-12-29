@@ -36,7 +36,8 @@ label.check { justify-content: flex-start; gap: .8rem; display: flex; align-item
 /* Ao vivo: lido a 3 m de distância, por isso o número e o recado são enormes. */
 body[data-screen=aovivo] { overflow: hidden; }
 body[data-screen=aovivo] #aovivo { display: grid; height: 100dvh; grid-template-rows: minmax(0, 1fr) auto; }
-#palco { display: grid; place-items: center; background: #071416; min-height: 0; overflow: hidden; container-type: size; }
+#palco { position: relative; display: grid; place-items: center; background: #071416; min-height: 0; overflow: hidden; container-type: size; }
+#lente { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 1; background: #071416cc; border-color: var(--linha); }
 #moldura { --ar: .75; position: relative; aspect-ratio: var(--ar); width: min(100cqw, 100cqh * var(--ar)); }
 #moldura video, #moldura canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #moldura.espelho video, #moldura.espelho canvas { transform: scaleX(-1); }

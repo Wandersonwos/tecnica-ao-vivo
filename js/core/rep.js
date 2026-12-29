@@ -2,7 +2,7 @@
 // (flexão do joelho no agachamento, flexão do quadril no terra romeno).
 import { median } from './geometry.js';
 
-const BOTTOM_WINDOW = 0.12;
+const BOTTOM_WINDOW = 0.12, START_WINDOW = 0.3;
 
 /** Uma repetição concluída, com as consultas usadas pelos módulos de exercício. */
 export class Rep {
@@ -28,6 +28,24 @@ export class Rep {
   /** Mediana da medida em volta do ponto mais baixo. null se não foi vista. */
   atBottom(key) {
     return median(this.good.filter((s) => Math.abs(s.t - this.bottomTime) <= BOTTOM_WINDOW).map((s) => s.m[key]));
+  }
+
+  /** Mediana da medida no começo da descida. null se não foi vista. */
+  atStart(key) {
+    return median(this.good.filter((s) => s.t <= this.start + START_WINDOW).map((s) => s.m[key]));
+  }
+
+  /**
+   * Quanto o calcanhar subiu, em graus. O ângulo do pé sozinho engana: os pontos do pé são próximos e
+   * oscilam. Quando o calcanhar sobe de verdade, o tornozelo sobe junto. Sem isso, devolve null (não avaliado).
+   */
+  heelRise(limit) {
+    const rise = this.atBottom('foot') - this.atStart('foot');
+    if (this.atBottom('foot') === null || this.atStart('foot') === null) return null;
+    if (rise <= limit) return rise;
+    const lift = (this.atStart('ankleY') - this.atBottom('ankleY')) / this.base.len.shank;
+    // Girando sobre a ponta do pé, o tornozelo sobe cerca de 0,34 canela × sen(ângulo). Basta metade disso.
+    return lift >= 0.5 * 0.34 * Math.sin((rise * Math.PI) / 180) ? rise : null;
   }
 
   /** Extremo com mediana de 3, para um quadro ruidoso não virar defeito. */

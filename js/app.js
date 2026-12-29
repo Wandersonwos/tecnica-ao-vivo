@@ -2,6 +2,7 @@ import { exercises } from './exercises/index.js';
 import { settings, save, limitsFor } from './settings.js';
 import { Session } from './core/session.js';
 import { REASONS } from './core/quality.js';
+import { framingHint } from './core/framing.js';
 import { openCamera, openFile, closeSource, keepAwake, tilt, CameraError } from './camera.js';
 import { say, hush, ping, unlockSound, voiceStatus } from './voice.js';
 import { draw } from './overlay.js';
@@ -74,10 +75,11 @@ async function start(file = null) {
   $('fase').textContent = exercise.name;
   setBlind(false);
   gauge(0);
+  $('lente').hidden = true;
   message(file ? 'Abrindo o vídeo…' : 'Abrindo a câmera…');
   try {
     video.onended = file ? () => finish() : null;
-    if (file) await openFile(video, file); else await openCamera(video, settings.camera);
+    if (file) await openFile(video, file); else await openLens(me);
     if (run !== me) return closeSource(video);
     if (file) video.pause();
     keepAwake(true);
@@ -107,6 +109,30 @@ async function start(file = null) {
   }
 }
 
+async function openLens(me) {
+  const cam = await openCamera(video, settings.camera, settings.lenses[settings.camera]);
+  if (run !== me) return;
+  me.cam = cam;
+  const zoom = cam.zoom ? ` · ${cam.zoom.toFixed(1).replace('.', ',')}x` : '';
+  $('lente').textContent = `Trocar lente (${cam.index + 1} de ${cam.lenses.length}${zoom})`;
+  $('lente').hidden = cam.lenses.length < 2;
+}
+/** Passa para a próxima lente do mesmo lado e recomeça o posicionamento. A escolha fica guardada. */
+$('lente').onclick = async () => {
+  const me = run;
+  if (!me?.startedAt || me.switching) return;
+  me.switching = true;
+  const { lenses, index } = me.cam;
+  settings.lenses[settings.camera] = lenses[(index + 1) % lenses.length];
+  save();
+  closeSource(video);
+  try {
+    await openLens(me);
+    if (run !== me) return closeSource(video);
+    Object.assign(me, { armed: false, startedAt: performance.now(), shownLeft: null, hint: null, session: new Session(exercise, limits, settings) });
+  } catch (e) { if (run === me) { stop(); run = me; me.failed = true; message(e.message, 'corrigir'); } } finally { me.switching = false; }
+};
+
 function fitStage() {
   const { videoWidth: w, videoHeight: h } = video;
   if (!w || (canvas.width === w && canvas.height === h)) return;
@@ -132,6 +158,7 @@ function fail(e) {
 }
 
 function frame(me, meta) {
+  if (me.switching) return;
   fitStage(); // o celular pode ser girado durante a série
   const now = performance.now();
   const t = me.file ? meta.mediaTime : now / 1000;
@@ -146,7 +173,8 @@ function frame(me, meta) {
   const lm = me.detect(me.pose, video);
   const events = me.session.push(t, lm, video.videoWidth / video.videoHeight);
   const s = me.session, f = s.frame;
-  if (!me.armed) countdown(me, now);
+  if (f.reason === 'foraQuadro') f.hint = framingHint(lm, video.videoWidth / video.videoHeight);
+  if (!me.armed) position(me, now, framingHint(lm, video.videoWidth / video.videoHeight));
   else {
     events.forEach(handle);
     if (me.fps < 8 && me.frames > 30 && now > (me.slowUntil ?? 0)) { message(REASONS.lento.screen, 'atencao'); say(REASONS.lento.voice); me.slowUntil = now + 20000; }
@@ -158,34 +186,43 @@ function frame(me, meta) {
     log(me, t, f);
   }
   gauge(f.ok && s.state === 'ativo' ? exercise.progress(f.m, limits) : 0);
-  const mirrored = !me.file && settings.camera === 'user';
+  const mirrored = !!me.cam?.front;
   $('moldura').classList.toggle('espelho', mirrored);
   draw(canvas, f, { minVisibility: settings.minVisibility, mirrored, angles: diag.open });
   if (diag.open) diag.live({ session: s, fps: me.fps, delegate: me.pose.delegate, tilt });
 }
 
-function countdown(me, now) {
-  const left = Math.ceil(me.countdown - (now - me.startedAt) / 1000);
+/** Antes da série: conta o tempo escolhido e, enquanto isso, ajuda a enquadrar o corpo. */
+function position(me, now, hint) {
+  const elapsed = (now - me.startedAt) / 1000;
+  const left = Math.ceil(me.countdown - elapsed);
+  if (hint?.id !== me.hint?.id) { me.hint = hint; me.hintSince = now; }
+  // Fala só o que se mantém, e no máximo a cada 6 s; no começo a pessoa ainda está caminhando.
+  if (hint && elapsed > 3 && now - me.hintSince > 1000 && now > (me.hintNag ?? 0)) { say(hint.voice); me.hintNag = now + 6000; }
+  const f = me.session.frame;
+  if (hint) message(hint.screen, 'atencao');
+  else if (f.reason && f.reason !== 'fiqueEmPe') message(blindText(f), 'atencao');
+  else message('Enquadrado', 'ok');
   if (left > 0) {
     if (left === me.shownLeft) return;
     me.shownLeft = left;
     $('contagem').textContent = left;
-    const f = me.session.frame;
-    message(f.reason && f.reason !== 'fiqueEmPe' ? blindText(f) : 'Posicione-se de lado', f.reason ? 'atencao' : 'ok');
-    if (left <= 3) say(String(left));
+    if (left <= 3 && !hint) say(String(left));
     return;
   }
+  // Acabou o tempo, mas o corpo não cabe: espera. Desiste após 30 s para não prender quem o modelo não vê bem.
+  if ((hint || now - me.hintSince < 500) && left > -30) { $('contagem').textContent = '…'; return; }
   // Começa do zero: o que aconteceu enquanto a pessoa se posicionava não conta.
   me.armed = true;
   me.session = new Session(exercise, limits, settings);
   $('contagem').textContent = '0';
   message('Fique em pé e parado um instante');
-  if (tilt.roll > 4 || tilt.pitch > 15) say('O celular está torto. Os ângulos podem sair errados.');
+  if (tilt.roll > 4 || tilt.pitch > 15) say(tilt.roll > 4 ? 'O celular está torto para o lado. Os ângulos podem sair errados.' : 'O celular está muito inclinado. Os ângulos podem sair errados.');
 }
 
 function blindText(f, spoken = false) {
-  const r = REASONS[f.reason];
-  if (!f.hidden?.length || f.reason !== 'pontosOcultos') return spoken ? r.voice : r.screen;
+  const r = f.hint ?? REASONS[f.reason];
+  if (f.hint || !f.hidden?.length || f.reason !== 'pontosOcultos') return spoken ? r.voice : r.screen;
   const list = f.hidden.join(', ');
   return spoken ? `Não vejo bem: ${list}.` : `Não vejo bem: ${list}`;
 }
@@ -206,6 +243,7 @@ const handle = (e) => ({
   },
   recalibrar() {},
   repeticao({ rep }) {
+    $('lente').hidden = true; // trocar agora perderia a série
     $('contagem').textContent = rep.number;
     const text = { boa: 'Boa!', atencao: 'No limite', corrigir: rep.cue, naoAvaliada: `Não avaliada: ${rep.problem}` }[rep.verdict];
     message(text, rep.verdict);

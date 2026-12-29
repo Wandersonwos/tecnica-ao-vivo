@@ -8,17 +8,47 @@ const MESSAGES = {
   NotReadableError: 'Outro app está usando a câmera. Feche-o e tente de novo.',
 };
 
-export async function openCamera(video, facingMode) {
+/**
+ * Abre a lente guardada ou a padrão daquele lado, sempre no zoom mais aberto que ela permite.
+ * Devolve { front, zoom, index, lenses }: lenses são as lentes do mesmo lado que o navegador deixa usar.
+ */
+export async function openCamera(video, facingMode, deviceId) {
   if (!navigator.mediaDevices) throw new CameraError('A câmera só funciona em endereço https.');
+  // 4:3 costuma usar o sensor inteiro, com campo de visão maior.
+  const open = (which) => navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: { ...which, width: { ideal: 960 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+  });
   try {
-    // 4:3 costuma usar o sensor inteiro, com campo de visão maior.
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode, width: { ideal: 960 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-    });
+    try { stream = await open(deviceId ? { deviceId: { exact: deviceId } } : { facingMode }); } catch (e) {
+      if (!deviceId || e.name === 'NotAllowedError') throw e;
+      stream = await open({ facingMode }); // a lente guardada não existe mais ou não abre
+    }
   } catch (e) { throw new CameraError(MESSAGES[e.name] ?? `Não consegui abrir a câmera (${e.name}).`); }
+  const [track] = stream.getVideoTracks();
+  const zoom = await widest(track);
   video.srcObject = stream;
   await video.play();
+  const { deviceId: id, facingMode: facing } = track.getSettings();
+  const lenses = await lensesLike(track.label, id);
+  return { front: (facing ?? facingMode) === 'user', zoom, lenses, index: Math.max(0, lenses.indexOf(id)) };
+}
+
+/** Em alguns celulares a grande-angular é a mesma câmera com zoom menor que 1. */
+async function widest(track) {
+  const range = track.getCapabilities?.().zoom;
+  if (!range) return null;
+  try { await track.applyConstraints({ advanced: [{ zoom: range.min }] }); } catch { /* fica como está */ }
+  return track.getSettings().zoom ?? null;
+}
+
+/** O Chrome do Android chama as câmeras de "camera 1, facing front". Sem essa pista, lista todas. */
+async function lensesLike(label, id) {
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput' && d.deviceId);
+  const side = /front|back/i.exec(label)?.[0].toLowerCase();
+  const same = side ? all.filter((d) => d.label.toLowerCase().includes(side)) : all;
+  const ids = same.map((d) => d.deviceId);
+  return ids.includes(id) ? ids : [id, ...ids];
 }
 
 export async function openFile(video, file) {

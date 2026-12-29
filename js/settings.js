@@ -2,7 +2,7 @@
 const KEY = 'tecnica-ao-vivo';
 
 const defaults = {
-  camera: 'user', voice: true, countAloud: true, countdown: 10, model: 'full', delegate: 'GPU',
+  camera: 'user', lenses: {}, voice: true, countAloud: true, countdown: 10, model: 'full', delegate: 'GPU',
   minVisibility: 0.6, lengthTolerance: 0.27, marginDeg: 5, marginSec: 0.2,
   limits: {},
 };

@@ -31,7 +31,7 @@ export default {
     },
     calcanhar: {
       label: 'Calcanhar: elevação máxima', unit: '°', default: 12, min: 5, max: 30, step: 1,
-      why: 'O pé deve ficar inteiro no chão (Myer, 2014). O número compensa o ruído dos pontos do pé.',
+      why: 'O pé deve ficar inteiro no chão (Myer, 2014). Só vale se o tornozelo também subir; senão, o app não avalia.',
     },
     ...tempoLimits,
   },
@@ -63,14 +63,14 @@ export default {
     },
     {
       id: 'calcanhar', label: 'Calcanhar', unit: '°', cue: 'Mantenha o calcanhar no chão.', optional: true,
-      evaluate: (rep, L, M) => atMost(rep.atBottom('heelRise'), L.calcanhar, M.deg),
+      evaluate: (rep, L, M) => atMost(rep.heelRise(L.calcanhar), L.calcanhar, M.deg),
     },
     tempoCheck,
   ],
 
   setup: [
-    'Celular na vertical, à altura do quadril (cerca de 1 m), a uns 3 m de você.',
+    'Celular na vertical, a uns 3 m de você. A altura não precisa ser exata; importa não o inclinar mais que uns 15°. Se precisar inclinar, deixe-o mais baixo.',
     'Câmera exatamente de lado, do lado em que os cabos e o braço da máquina menos tapam você.',
-    'Cabeça, barra e pés inteiros no quadro, também em pé.',
+    'Dos ombros aos pés, tudo no quadro, também em pé. O app diz para que lado ajustar.',
   ],
 };

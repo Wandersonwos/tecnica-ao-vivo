@@ -63,7 +63,7 @@ export default {
   ],
 
   setup: [
-    'Celular na vertical, à altura do quadril (cerca de 1 m), a uns 3 m de você.',
+    'Celular na vertical, a uns 3 m de você. A altura não precisa ser exata; importa não o inclinar mais que uns 15°. Se precisar inclinar, deixe-o mais baixo.',
     'Câmera exatamente de lado, do lado em que os cabos e o braço da máquina menos tapam você.',
     'Pegue a barra e fique em pé antes de o app dizer "pode começar".',
   ],
