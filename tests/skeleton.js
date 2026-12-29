@@ -5,7 +5,7 @@ const SEG = { shank: 0.246 * H, thigh: 0.245 * H, trunk: 0.288 * H };
 export const ASPECT = 0.75;
 
 /** pose em graus: { knee, tibia, trunk }. Devolve 33 pontos normalizados. */
-export function landmarks({ knee, tibia, trunk, heel = 0 }, { dir = 1, turn = 0, noise = 0, scale = 1 / 2.6, front = null } = {}) {
+export function landmarks({ knee, tibia, trunk, heel = 0, arm, elbow = 0 }, { dir = 1, turn = 0, noise = 0, scale = 1 / 2.6, front = null } = {}) {
   const ankle = { x: 0, y: 0.09 + 0.15 * Math.tan(heel * R) }; // o pé gira sobre a ponta
   const k = { x: SEG.shank * Math.sin(tibia * R), y: ankle.y + SEG.shank * Math.cos(tibia * R) };
   const th = (knee - tibia) * R;
@@ -16,6 +16,12 @@ export function landmarks({ knee, tibia, trunk, heel = 0 }, { dir = 1, turn = 0,
     ear: { x: s.x + 0.05, y: s.y + 0.25 }, shoulder: s, elbow: { x: s.x, y: s.y - 0.25 }, wrist: { x: s.x + 0.1, y: s.y },
     hip: h, knee: k, ankle, heel: { x: -0.05, y: heelY }, toe: { x: 0.15, y: 0.03 },
   };
+  if (arm !== undefined) { // ombro (0 = junto ao tronco, + = à frente) e cotovelo (0 = esticado)
+    const dirOf = (a) => [-Math.sin(trunk * R) * Math.cos(a * R) + Math.cos(trunk * R) * Math.sin(a * R), -Math.cos(trunk * R) * Math.cos(a * R) - Math.sin(trunk * R) * Math.sin(a * R)];
+    const [ax, ay] = dirOf(arm), [fx, fy] = dirOf(arm + elbow);
+    pts.elbow = { x: s.x + 0.186 * H * ax, y: s.y + 0.186 * H * ay };
+    pts.wrist = { x: pts.elbow.x + 0.146 * H * fx, y: pts.elbow.y + 0.146 * H * fy };
+  }
   const out = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.9 }));
   const rnd = () => (Math.random() - 0.5) * 2 * noise;
   for (const [side, off] of [['left', 1], ['right', -1]]) {

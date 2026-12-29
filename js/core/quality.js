@@ -2,7 +2,9 @@
 // é melhor dizer "não vi" do que aprovar uma execução que não foi vista.
 import { sidePoints, lengths, dist, facing, POINTS, POINT_NAMES } from './geometry.js';
 
+/** Pontos e segmentos que precisam estar certos. Um exercício pode trazer os seus em `points` e `rigid`. */
 export const REQUIRED = ['shoulder', 'hip', 'knee', 'ankle'];
+const RIGID = ['trunk', 'thigh', 'shank'];
 
 export const REASONS = {
   semPessoa: { screen: 'Não vejo ninguém', voice: 'Não estou vendo você.' },
@@ -13,6 +15,7 @@ export const REASONS = {
   incoerente: { screen: 'Medida não confiável: algo tapa o corpo', voice: 'Algo está tapando o seu corpo.' },
   fiqueEmPe: { screen: 'Fique em pé e parado um instante', voice: 'Fique em pé, parado, para começar.' },
   fiqueNaPassada: { screen: 'Fique em cima, na passada, e parado um instante', voice: 'Fique em cima, na passada, parado, para começar.' },
+  posicaoInicial: { screen: 'Fique na posição inicial, parado um instante', voice: 'Fique na posição inicial, parado, para começar.' },
   passada: { screen: 'Ponha um pé bem à frente do outro', voice: 'Ponha um pé bem à frente do outro.' },
   lento: { screen: 'Celular lento: poucas imagens por segundo', voice: 'O celular está lento. Use o modelo leve.' },
 };
@@ -20,8 +23,8 @@ export const REASONS = {
 const MIN_STRIDE = 0.5; // distância entre os tornozelos, em canelas, para dizer qual perna está à frente
 
 /** Lado a medir: o mais visível ou, nos exercícios com passada (`split`), o da perna da frente. */
-export function pickSide(landmarks, { split = false, aspect = 1 } = {}) {
-  const score = (s) => REQUIRED.reduce((sum, n) => sum + (landmarks[POINTS[s][n]].visibility ?? 0), 0);
+export function pickSide(landmarks, { split = false, aspect = 1, points = REQUIRED } = {}) {
+  const score = (s) => points.reduce((sum, n) => sum + (landmarks[POINTS[s][n]].visibility ?? 0), 0);
   const seen = score('left') >= score('right') ? 'left' : 'right';
   if (!split) return seen;
   const l = sidePoints(landmarks, 'left', aspect), r = sidePoints(landmarks, 'right', aspect);
@@ -29,19 +32,19 @@ export function pickSide(landmarks, { split = false, aspect = 1 } = {}) {
 }
 
 /** Devolve { ok, reason, hidden[], points, len }. `base` é a calibração em pé (ou null). */
-export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance, split = false }) {
+export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance, split = false, required = REQUIRED, rigid = RIGID, stretch = {} }) {
   if (!landmarks) return { ok: false, reason: 'semPessoa', hidden: [] };
   const points = sidePoints(landmarks, side, aspect);
   const len = lengths(points);
   const result = (reason, hidden = []) => ({ ok: !reason, reason, hidden, points, len });
 
-  const outside = REQUIRED.filter((n) => {
+  const outside = required.filter((n) => {
     const p = landmarks[POINTS[side][n]];
     return p.x < 0.005 || p.x > 0.995 || p.y < 0.005 || p.y > 0.995;
   });
   if (outside.length) return result('foraQuadro', outside.map((n) => POINT_NAMES[n]));
 
-  const hidden = REQUIRED.filter((n) => points[n].v < minVisibility);
+  const hidden = required.filter((n) => points[n].v < minVisibility);
   if (hidden.length) return result('pontosOcultos', hidden.map((n) => POINT_NAMES[n]));
 
   if (len.trunk + len.thigh + len.shank < 0.3) return result('longe');
@@ -65,8 +68,11 @@ export function assess(landmarks, { side, aspect, base, minVisibility, lengthTol
   if (base) {
     // A coxa ganha folga: no fundo o ponto do quadril desliza e ela encolhe até ~70% mesmo
     // com o corpo bem visto. Abaixo de ~65%, nos vídeos de teste, o quadril estava no lugar errado.
-    const bad = Object.keys(len).some((k) =>
-      Math.abs(len[k] / base.len[k] - 1) > lengthTolerance + (k === 'thigh' ? 0.08 : 0));
+    // `stretch`: folga a mais só para crescer, quando a posição inicial faz o segmento parecer curto.
+    const bad = rigid.some((k) => {
+      const change = len[k] / base.len[k] - 1;
+      return Math.abs(change) > lengthTolerance + (k === 'thigh' ? 0.08 : 0) + (change > 0 ? stretch[k] ?? 0 : 0);
+    });
     if (bad) return result('incoerente');
   }
   return result(null);

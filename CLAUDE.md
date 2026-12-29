@@ -28,7 +28,7 @@ Para mudar a versão do MediaPipe: altere a Action, o `SHA256SUMS` e o nome do c
 
 ## Estado
 
-Prontos, de lado: agachamento com barra atrás, terra romeno e a parte 1a (sem carga, goblet, caixa, passada).
+Prontos, de lado: agachamento com barra atrás, terra romeno, a parte 1a (sem carga, goblet, caixa, passada) e quatro da parte 1b (remada curvada, rosca direta, tríceps na corda, puxada com braços estendidos).
 
 Treino do dia:
 
@@ -36,7 +36,7 @@ Treino do dia:
 - `js/nomes.js`: nome em inglês da máquina → módulo e nome em português.
 - Novo link: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis, atualizar `privado/treinos.json` (sem cargas) e rodar `ferramentas/gerar-link.mjs`.
 - Falta o usuário confirmar no celular: o sinal do braço, os tempos de aviso e preparo no início de `guia.js`, se o
-  relógio acompanha o da máquina e os quatro agachamentos novos.
+  relógio acompanha o da máquina e os oito exercícios novos.
 
 ## Próximo passo: mais exercícios
 
@@ -45,10 +45,13 @@ módulo, testar, registrar as referências. A classificação é uma previsão, 
 
 | Parte | Exercícios (nome na máquina) | O que falta no núcleo |
 |---|---|---|
-| 1b. Em pé, de lado, braços | Barbell Bent Over Row, Dual-Handle Bent-Over Row, Standing Barbell Biceps Curl, Standing Tricep Rope Pushdown, Bent-Over Tricep Rope Straight Arm Pulldown, Standing Dual-Handle Chest Press, Dual-Handle Thruster | Ângulos de cotovelo e ombro em `geometry.js`; exigir pontos do braço por exercício em `quality.js`; repetição que começa subindo |
+| 1b. Em pé, de lado, braços (restam) | Standing Dual-Handle Chest Press, Dual-Handle Thruster | Nada: `bracos.js`, `points` e `counts` já existem |
 | 2. De frente | Standing Dual-Handle Lateral Raise, Bent-Over Dual-Handle Reverse Fly, Standing Tricep Rope Face Pull (Rear Delts), Kneeling Barbell Lat Pulldown, Seated Dual-Handle Lat Pulldown | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados. Exige virar o corpo ou mudar o celular no meio do treino: ver antes se a vista de lado basta |
 | 3. Banco e chão | Barbell Bench Press, Incline Barbell Bench Press, Barbell Narrow Grip Bench Press, Seated Barbell Shoulder Press, Seated Alternating Shoulder Press, Belt Hip Thrust, Supine Hip Thrust, Mat Shoulder Bridg, Bridge With Leg Extension, Dead Bug, Bird Dog, Kneeling Tricep Rope Crunch, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
 | 4. Parados | Bodyweight Plank, Mat Side Knee Plank, Pallof Press, Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Avaliar postura durante o tempo; o cronômetro já existe em `guia.js` |
 | 5. Só guiados, sem nota | Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles, Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing | Nada: já funcionam no treino guiado. A câmera não mede bem rotação nem coluna |
+
+Também previsto, depois do mapeamento do corpo: vozes gravadas no lugar da voz do aparelho. O usuário gera os áudios num
+site a partir de uma lista de frases (já fez isso em outro projeto); falta listar as falas fixas, os números e os nomes de `nomes.js`.
 
 Também previsto: limites separados por perfil. `settings.limits` hoje é único; migre sem perder os ajustes já feitos.

@@ -16,6 +16,8 @@ const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('desenho');
 const VERDICT = { boa: 'Boa', atencao: 'No limite', corrigir: 'Corrigir', naoAvaliada: 'Não avaliada' };
 const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo' };
+/** Remada e rosca começam subindo. */
+const phaseText = (p) => PHASE[exercise.pullsUp ? { descida: 'subida', subida: 'descida' }[p] ?? p : p];
 
 let exercise = exercises.find((e) => e.id === settings.exercise) ?? exercises[0];
 let limits = limitsFor(exercise);
@@ -203,7 +205,7 @@ function frame(me, meta) {
     events.forEach(handle);
     if (me.fps < 8 && me.frames > 30 && now > (me.slowUntil ?? 0)) { message(REASONS.lento.screen, 'atencao'); say(REASONS.lento.voice); me.slowUntil = now + 20000; }
     if (f.reason && s.warned && now > (me.nag ?? Infinity)) { say(blindText(f, true)); me.nag = now + 8000; }
-    const phase = s.reps.length || s.phase !== 'topo' ? PHASE[s.phase] : 'Pode começar';
+    const phase = s.reps.length || s.phase !== 'topo' ? phaseText(s.phase) : 'Pode começar';
     if ($('fase').textContent !== phase) $('fase').textContent = phase;
     setBlind(s.warned);
     if (s.warned) message(blindText(f), 'atencao');
@@ -213,7 +215,7 @@ function frame(me, meta) {
   gauge(f.ok && s.state === 'ativo' ? exercise.progress(f.m, limits) : 0);
   const mirrored = !!me.cam?.front;
   $('moldura').classList.toggle('espelho', mirrored);
-  draw(canvas, f, { minVisibility: settings.minVisibility, mirrored, angles: diag.open });
+  draw(canvas, f, { minVisibility: settings.minVisibility, mirrored, angles: diag.open, arm: !!exercise.points?.includes('elbow') });
   if (diag.open) diag.live({ session: s, fps: me.fps, delegate: me.pose.delegate, tilt });
 }
 
@@ -362,7 +364,7 @@ function gauge(v) {
   $('medidor').classList.toggle('cheio', p >= 1);
 }
 
-const COLS = ['kneeFlexion', 'hipFlexion', 'trunk', 'tibia', 'thigh', 'heelRise'];
+const COLS = ['kneeFlexion', 'hipFlexion', 'trunk', 'tibia', 'thigh', 'heelRise', 'elbowFlexion', 'shoulderFlexion'];
 function log(me, t, f) {
   if (me.log.length < 60000) me.log.push([t, f.ok ? '' : f.reason, me.session.phase, me.session.reps.length, ...COLS.map((c) => f.m?.[c] ?? null)]);
 }
@@ -408,7 +410,7 @@ function renderSummary() {
   $('descartar').hidden = !reps.length;
   const row = (tag, cells) => el('tr', {}, ...cells.map(([text, status]) => { const c = el(tag, { textContent: text }); if (status) c.dataset.status = status; return c; }));
   $('resumo-tabela').replaceChildren(...(reps.length ? [
-    el('thead', {}, row('th', [['Nº'], ['Resultado'], ...ex.checks.map((c) => [c.label]), ['Descida / pausa / subida']])),
+    el('thead', {}, row('th', [['Nº'], ['Resultado'], ...ex.checks.map((c) => [c.label]), [ex.pullsUp ? 'Subida / pausa / descida' : 'Descida / pausa / subida']])),
     el('tbody', {}, ...reps.map((r) => row('td', [
       [r.number], [VERDICT[r.verdict], r.verdict],
       ...r.checks.map((c) => [c.status === 'na' ? 'não visto' : fmt(c.value, c.unit), c.status]),
@@ -451,7 +453,7 @@ $('arquivo').onchange = () => {
 };
 $('exportar').onclick = () => {
   const num = (v) => (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : v ?? '');
-  const head = ['tempo_s', 'problema', 'fase', 'repeticoes', 'joelho', 'quadril', 'tronco', 'canela', 'coxa', 'calcanhar'];
+  const head = ['tempo_s', 'problema', 'fase', 'repeticoes', 'joelho', 'quadril', 'tronco', 'canela', 'coxa', 'calcanhar', 'cotovelo', 'braco'];
   const t0 = last.log[0][0];
   const csv = [head, ...last.log.map(([t, ...r]) => [t - t0, ...r])].map((r) => r.map(num).join(';')).join('\n');
   const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' })), download: `${last.exercise.id}.csv` });

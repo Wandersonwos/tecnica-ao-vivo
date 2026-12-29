@@ -62,6 +62,31 @@ Não encontrei consenso numérico para tronco, passo ou ritmo em nenhum deles.
 
 A passada serve para o pé de trás no chão (split squat) ou elevado (búlgaro). Só a perna da frente é medida.
 
+## Braços e costas, em pé e de lado
+
+Não encontrei ângulos medidos de uma boa repetição em nenhum dos quatro, nem tolerância publicada para balanço do tronco
+ou desvio do cotovelo. Balanço e desvio são medidos a partir da posição inicial da própria repetição, e os números são
+escolha do app. Cotovelo: 0° = braço esticado. Braço: 0° = alinhado com o tronco, positivo = à frente.
+
+| Exercício | Limite | Padrão | Base |
+|---|---|---|---|
+| Todos | Balanço do tronco | 15° (tríceps 12°) | **Fonte:** execução estrita não tem balanço [16]. Um trabalho de alunos mediu, na rosca, 12° com carga leve e 35° com pesada [17] (só o trecho da busca). **Escolha:** o número. |
+| Todos | Volta | 0,7 s no trecho principal | **Fonte:** protocolos com cerca de 2 s na volta [16][18][19]. **Escolha:** 0,7 s, que são cerca de 1,1 s da volta inteira, porque o app não cronometra o começo nem o fim. |
+| Remada | Inclinação do tronco | pelo menos 30° | **Fonte:** orientações de treino entre 30 e 45° a partir da vertical, só trechos de busca [20]. |
+| Remada | Braço no alto | até 5° à frente | **Fonte:** puxar até o abdome, braços estendidos embaixo, sem ângulo [21]. **Escolha:** o número. |
+| Rosca | Cotovelo no alto | pelo menos 110° | **Escolha.** |
+| Rosca | Cotovelo embaixo | até 35° | **Fonte:** a barra pode parar nas coxas sem extensão completa [18]. **Escolha:** o número. |
+| Rosca, tríceps | Desvio do braço | até 25° | **Fonte:** braço junto ao tronco, só o cotovelo se move [16][18][19]. **Escolha:** o número. |
+| Tríceps | Cotovelo | de 80° até 15° | **Fonte:** de 90° a 0°, com alça, não corda [19]. **Escolha:** a folga. |
+| Puxada, braços estendidos | Cotovelo | até 40° | **Fonte:** fixo em cerca de 30° [22] (só o trecho da busca) ou estendido, com barra e tronco vertical [23]. **Escolha:** a folga. |
+| Puxada, braços estendidos | Braço embaixo | até 15° à frente | **Fonte:** até os braços ficarem ao lado do corpo [22] (só o trecho da busca). **Escolha:** a folga. |
+
+O tamanho do músculo não diferiu entre rosca e tríceps estritos e com balanço [16]: o app aponta o balanço como desvio
+da técnica, não como treino perdido.
+
+Nos braços a margem de erro é 5° maior que nas pernas. Num manequim com ângulos conhecidos, o modelo real errou até 12°
+no cotovelo e no braço. Com uma pessoa, barra e cabos na frente, o erro pode ser maior.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -90,5 +115,13 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 13. Swinton PA et al., 2012, agachamento tradicional, powerlifting e na caixa. [Repositório RGU](https://rgu-repository.worktribe.com/output/248374/a-biomechanical-comparison-of-the-traditional-squat-powerlifting-squat-and-box-squat) (só o resumo)
 14. Song et al., 2023, split squat com quatro comprimentos de passo, 20 homens. [Frontiers](https://www.frontiersin.org/articles/10.3389/fbioe.2023.1277493/full) (lido em grande parte, por resumo)
 15. Arakawa et al., 2025, inclinação do tronco no búlgaro, 9 homens. [IJES](https://digitalcommons.wku.edu/ijes/vol18/iss7/9) (só o resumo)
+16. *Do Cheaters Prosper?*, 2025, execução estrita e com balanço, 25 pessoas. [PMC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11970409/) (lido por resumo do texto completo)
+17. Universidade de Michigan, trabalho sobre rosca, cerca de 2001, aparentemente de alunos. [Página](https://public.websites.umich.edu/~mvs330/f01/ALA%20Curl/results2.html) (só o trecho da busca)
+18. *Bilateral Biceps Curl*, 2023, barra reta e barra W. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC9944112) (lido por resumo do texto completo)
+19. *Forearm Position Influences Triceps Brachii Activation*, 2024, 22 pessoas. [IUSCA](https://journal.iusca.org/index.php/Journal/article/view/250) (trechos dos métodos)
+20. Orientações de treino para remada: [WebMD](https://webmd.com/fitness-exercise/how-to-do-barbell-row), [Healthline](https://www.healthline.com/health/fitness/bent-over-row), [Universidade de Sussex](https://www.sussex.ac.uk/sport/documents/bent-over-barbell-row.pdf) (só trechos da busca)
+21. ACE, *Bent-over Row*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/) (lida por resumo)
+22. ExRx, *Cable Bent-over Pullover*. [Página](https://exrx.net/WeightExercises/LatissimusDorsi/CBBentoverPullover) (só o trecho da busca)
+23. *Barbell Pullover and Straight Arm Pulldown*, 2022. [MDPI](https://mdpi.com/2076-3417/12/21/11138) (lido por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

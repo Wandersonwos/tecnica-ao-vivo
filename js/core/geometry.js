@@ -8,7 +8,7 @@ export const POINTS = {
 };
 
 export const POINT_NAMES = {
-  shoulder: 'ombro', hip: 'quadril', knee: 'joelho', ankle: 'tornozelo', heel: 'calcanhar', toe: 'ponta do pé',
+  shoulder: 'ombro', elbow: 'cotovelo', wrist: 'punho', hip: 'quadril', knee: 'joelho', ankle: 'tornozelo', heel: 'calcanhar', toe: 'ponta do pé',
 };
 
 const DEG = 180 / Math.PI;
@@ -40,6 +40,8 @@ export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
  *  tibia:  inclinação da canela; 0 = vertical, + = joelho à frente do tornozelo
  *  thigh:  coxa em relação ao chão; 90 = em pé, 0 = paralela, negativo = quadril abaixo do joelho
  *  foot:   inclinação do pé; aumenta quando o calcanhar sobe
+ *  elbowFlexion: 0 = braço esticado
+ *  shoulderFlexion: braço em relação ao tronco; 0 = ao lado do corpo, + = para a frente, - = para trás
  * ankleY: altura do tornozelo na imagem (cresce para baixo), na mesma unidade dos pontos
  */
 export function measure(p, dir) {
@@ -51,12 +53,22 @@ export function measure(p, dir) {
     tibia: Math.atan2((p.knee.x - p.ankle.x) * dir, p.ankle.y - p.knee.y) * DEG,
     thigh: thighLen ? Math.asin(Math.max(-1, Math.min(1, (p.knee.y - p.hip.y) / thighLen))) * DEG : 0,
     foot: Math.atan2(p.toe.y - p.heel.y, Math.abs(p.toe.x - p.heel.x)) * DEG,
+    elbowFlexion: 180 - angleAt(p.shoulder, p.elbow, p.wrist),
+    shoulderFlexion: armToTrunk(p, dir),
     ankleY: p.ankle.y,
   };
 }
 
+/** Ângulo com sinal entre o braço e a linha ombro–quadril, de -180 a 180. */
+function armToTrunk(p, dir) {
+  const ux = (p.hip.x - p.shoulder.x) * dir, uy = p.hip.y - p.shoulder.y;
+  const vx = (p.elbow.x - p.shoulder.x) * dir, vy = p.elbow.y - p.shoulder.y;
+  return -Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * DEG;
+}
+
 export const lengths = (p) => ({
   trunk: dist(p.shoulder, p.hip), thigh: dist(p.hip, p.knee), shank: dist(p.knee, p.ankle),
+  arm: dist(p.shoulder, p.elbow), forearm: dist(p.elbow, p.wrist),
 });
 
 export function median(values) {

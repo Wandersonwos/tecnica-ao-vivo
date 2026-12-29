@@ -23,6 +23,10 @@ Medidas em `m`: `kneeFlexion`, `hipFlexion`, `trunk`, `tibia`, `thigh`, `heelRis
 Agachamentos: os critérios comuns estão em `js/core/agachar.js`. Com passada, use `split: true` (mede a perna da frente),
 `startPose` (posição inicial) e `startReason` (aviso, definido em `REASONS`).
 
+Braços: os critérios comuns estão em `js/core/bracos.js`. `points` diz quais pontos precisam aparecer, `rigid` quais
+segmentos não podem mudar de tamanho, `pullsUp: true` troca descida por subida nos textos e `counts(rep)` recusa
+movimentos parecidos que não são repetição. Para o valor inicial use `rep.atRest`; `rep.atStart` já inclui parte do movimento.
+
 Todo nome da máquina que ainda não tem módulo precisa de tradução em `js/nomes.js`.
 
 Cada critério devolve `atMost(valor, limite, margem)` ou `atLeast(...)`. A repetição oferece

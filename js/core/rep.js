@@ -2,12 +2,13 @@
 // (flexão do joelho no agachamento, flexão do quadril no terra romeno).
 import { median } from './geometry.js';
 
-const BOTTOM_WINDOW = 0.12, START_WINDOW = 0.3;
+const BOTTOM_WINDOW = 0.12, START_WINDOW = 0.3, REST_WINDOW = 0.2;
 
 /** Uma repetição concluída, com as consultas usadas pelos módulos de exercício. */
 export class Rep {
-  constructor(samples, { base, topIncomplete }) {
+  constructor(samples, { base, topIncomplete, before = [] }) {
     this.samples = samples;
+    this.before = before.filter((s) => s.m);
     this.good = samples.filter((s) => s.m);
     this.base = base;
     this.topIncomplete = topIncomplete;
@@ -33,6 +34,14 @@ export class Rep {
   /** Mediana da medida no começo da descida. null se não foi vista. */
   atStart(key) {
     return median(this.good.filter((s) => s.t <= this.start + START_WINDOW).map((s) => s.m[key]));
+  }
+
+  /**
+   * Mediana da medida na posição inicial, antes de sair dela. Para os braços, que são rápidos:
+   * `atStart` já inclui parte do movimento. null se não foi vista.
+   */
+  atRest(key) {
+    return median([...this.before, this.good[0]].filter((s) => s.t >= this.start - REST_WINDOW).map((s) => s.m[key]));
   }
 
   /**
@@ -113,7 +122,7 @@ export class RepDetector {
     const top = Math.min(...samples.slice(0, peakAt + 1).filter((s) => s.m).map((s) => s.s));
     let first = 0;
     for (let i = 0; i < peakAt; i++) if (samples[i].m && samples[i].s <= top + 5) first = i;
-    return new Rep(samples.slice(first), { base: this.base, topIncomplete });
+    return new Rep(samples.slice(first), { base: this.base, topIncomplete, before: samples.slice(0, first) });
   }
 
   push(t, m) {

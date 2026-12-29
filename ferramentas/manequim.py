@@ -1,12 +1,13 @@
 # Gera um vídeo de um manequim de lado, com ângulos conhecidos, para testar o modelo real.
 # Precisa de Python com Pillow e do ffmpeg.
 # uso: python3 ferramentas/manequim.py squat|rdl saida.webm "[(joelho,canela,tronco), ...]" [previa.png]
+# braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
 import math,sys,subprocess
 from PIL import Image,ImageDraw,ImageFilter
 W,H=720,960;S=2;PX=W*0+330
 R=math.pi/180;L=1.8;SH,TH,TR=.246*L,.245*L,.288*L
-def frame(knee,tibia,trunk,ex,bg):
+def frame(knee,tibia,trunk,ex,bg,arm=None):
     im=bg.copy();d=ImageDraw.Draw(im)
     P=lambda x,y:((W*.5+x*PX+(-30))*S,(H*.93-y*PX)*S)
     def limb(a,b,ra,rb,c):
@@ -25,7 +26,11 @@ def frame(knee,tibia,trunk,ex,bg):
     # perna distante
     o=.03
     limb((K[0]+o,K[1]),(A[0]+o,A[1]),.055,.036,sk2);limb((Hh[0]+o,Hh[1]),(K[0]+o,K[1]),.085,.058,(28,32,48))
-    if ex=='rdl':
+    if arm:
+        # ombro: 0 = junto ao tronco, + = à frente; cotovelo: 0 = esticado
+        w=lambda a:(-u[0]*math.cos(a*R)+n[0]*math.sin(a*R),-u[1]*math.cos(a*R)+n[1]*math.sin(a*R))
+        v=w(arm[0]);el=(Sx[0]+.186*L*v[0],Sx[1]+.186*L*v[1]);v=w(arm[0]+arm[1]);hand=(el[0]+.155*L*v[0],el[1]+.155*L*v[1])
+    elif ex=='rdl':
         hand=(Sx[0]+.0,Sx[1]-.62)
         el=(Sx[0]-.02,Sx[1]-.32)
     else:
@@ -57,8 +62,9 @@ ease=lambda x:(1-math.cos(math.pi*min(1,max(0,x))))/2
 ex,out,reps=sys.argv[1],sys.argv[2],eval(sys.argv[3])
 p=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 15 -i - -c:v libvpx -b:v 3M -deadline realtime {out}".split(),stdin=subprocess.PIPE)
 st=(6,3,4)
+if ex=='braco': st,reps=reps[0],reps[1:]
 def emit(f,b):
-    q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q,ex,bg).tobytes())
+    q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q[:3],ex,bg,q[3:] or None).tobytes())
 for i in range(40):emit(0,reps[0])
 for b in reps:
     for i in range(30):emit(ease(i/30),b)
@@ -67,4 +73,4 @@ for b in reps:
     for i in range(14):emit(0,b)
 p.stdin.close();p.wait()
 if len(sys.argv)>4: 
-    a=frame(*st,ex,bg);b=frame(*reps[0],ex,bg);c=Image.new('RGB',(W*2,H));c.paste(a,(0,0));c.paste(b,(W,0));c.save(sys.argv[4])
+    a,b=(frame(*q[:3],ex,bg,q[3:] or None) for q in (st,reps[0]));c=Image.new('RGB',(W*2,H));c.paste(a,(0,0));c.paste(b,(W,0));c.save(sys.argv[4])

@@ -12,8 +12,9 @@ const GENERAL = {
 const VALUES = [
   ['kneeFlexion', 'Joelho'], ['hipFlexion', 'Quadril'], ['trunk', 'Tronco'],
   ['tibia', 'Canela'], ['thigh', 'Coxa'], ['heelRise', 'Calcanhar'],
+  ['elbowFlexion', 'Cotovelo'], ['shoulderFlexion', 'Braço'],
 ];
-const POINTS = [['shoulder', 'Vê ombro'], ['hip', 'Vê quadril'], ['knee', 'Vê joelho'], ['ankle', 'Vê tornozelo'], ['heel', 'Vê calcanhar'], ['toe', 'Vê ponta do pé']];
+const POINTS = [['shoulder', 'Vê ombro'], ['elbow', 'Vê cotovelo'], ['wrist', 'Vê punho'], ['hip', 'Vê quadril'], ['knee', 'Vê joelho'], ['ankle', 'Vê tornozelo'], ['heel', 'Vê calcanhar'], ['toe', 'Vê ponta do pé']];
 
 function slider(id, spec, value, onInput) {
   const box = document.createElement('div');
