@@ -1,0 +1,27 @@
+# Acrescentar um exercício
+
+1. Copie `js/exercises/terra-romeno.js` com outro nome.
+2. Mude os campos abaixo.
+3. Importe o arquivo em `js/exercises/index.js` e ponha-o na lista.
+4. Rode `npm test`: um teste confere se o módulo tem tudo.
+
+| Campo | Para quê |
+|---|---|
+| `id`, `name`, `short` | Identificação. Não mude o `id` depois: os limites ajustados são guardados por ele. |
+| `notSeen` | O que a câmera de lado não consegue avaliar neste exercício. |
+| `signal(m)` | Ângulo que **cresce** na descida. É com ele que se conta. |
+| `reps` | `start`: começou. `end`: voltou. `minRange`: menos que isto não conta. Em graus acima da posição em pé. |
+| `limits` | Cada limite vira um controle no diagnóstico, com `label`, `unit`, `default`, `min`, `max`, `step` e `why`. |
+| `progress(m, L)` | 0 no início, 1 na amplitude pedida. Alimenta a barra e o toque sonoro. |
+| `checks` | Critérios, em ordem de prioridade: só a primeira correção é falada. |
+| `setup` | Dicas de posição. |
+
+Medidas em `m`: `kneeFlexion`, `hipFlexion`, `trunk`, `tibia`, `thigh`, `heelRise` (definidas em `js/core/geometry.js`).
+
+Cada critério devolve `atMost(valor, limite, margem)` ou `atLeast(...)`. A repetição oferece
+`rep.atBottom('trunk')`, `rep.max('trunk')`, `rep.min('trunk')`, `rep.descent`, `rep.pause`, `rep.ascent` e `rep.total`.
+Valor não visto vira "não avaliado" e impede o "Boa!", a menos que o critério tenha `optional: true`.
+
+**Limitação:** a calibração pede a pessoa em pé e de lado, com ombro, quadril, joelho e tornozelo visíveis.
+Remada curvada e desenvolvimento em pé encaixam, mas o ângulo do cotovelo precisa ser acrescentado em `geometry.js`.
+Supino e exercícios sentados pedem mudar a calibração em `js/core/session.js`.
