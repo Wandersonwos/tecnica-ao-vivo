@@ -11,7 +11,7 @@ A coluna "Base" separa o que está numa fonte do que é escolha deste app.
 | Inclinação do tronco | até 50° | **Escolha.** Não encontrei um limite numérico consensual. Ver "Por que 50°". |
 | Tronco deitar mais na subida | até 10° | **Fonte:** quadril e ombros devem subir juntos [1]. **Escolha:** o número. |
 | Avanço do joelho (canela) | até 45° | **Fonte:** o avanço varia com as proporções e os joelhos devem mover-se livremente [1]; dorsiflexão ao agachar de 38,5 ± 5,9° [2]. Média + 1 desvio ≈ 45°. Passar da ponta do pé **não** é tratado como erro. |
-| Calcanhar | até 12° | **Fonte:** pé inteiro no chão [1]. **Escolha:** o número, folgado por causa do ruído nos pontos do pé. |
+| Calcanhar | até 12° | **Fonte:** pé inteiro no chão [1]. **Escolha:** o número, e exigir que o tornozelo suba junto. Em clipes reais o ângulo do pé variou até 14° com o tornozelo quase parado; nesse caso o critério fica "não avaliado". |
 | Descida | pelo menos 1,2 s | **Fonte:** descida controlada, mais lenta que a subida, de 2:1 a 4:1 [1]. **Escolha:** o número. A proporção aparece no resumo, mas não reprova. |
 | Repetição inteira | até 8 s | **Fonte:** hipertrofia parecida entre 0,5 e 8 s por repetição [3] (li só o resumo). |
 

@@ -18,7 +18,7 @@ PWA sem build que conta repetições e avalia a execução pela câmera. Leia an
 
 - `npm test`: esqueleto sintético, sem câmera. Todo exercício novo precisa de casos bons, de cada defeito e de ponto tapado.
 - `ferramentas/manequim.py` gera um vídeo com ângulos conhecidos e `ferramentas/navegador.cjs` passa esse vídeo pelo app com o modelo real.
-- Ainda não testado: Android real, a máquina com cabos, barra na frente do corpo, terra romeno com pessoa real.
+- O usuário testou no Android dele e o básico funciona. Falta ele confirmar a correção do calcanhar (`Rep.heelRise`) e a troca de lente (`js/camera.js`).
 
 ## Binários
 

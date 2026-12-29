@@ -6,7 +6,7 @@ export const ASPECT = 0.75;
 
 /** pose em graus: { knee, tibia, trunk }. Devolve 33 pontos normalizados. */
 export function landmarks({ knee, tibia, trunk, heel = 0 }, { dir = 1, turn = 0, noise = 0, scale = 1 / 2.6 } = {}) {
-  const ankle = { x: 0, y: 0.09 };
+  const ankle = { x: 0, y: 0.09 + 0.15 * Math.tan(heel * R) }; // o pé gira sobre a ponta
   const k = { x: SEG.shank * Math.sin(tibia * R), y: ankle.y + SEG.shank * Math.cos(tibia * R) };
   const th = (knee - tibia) * R;
   const h = { x: k.x - SEG.thigh * Math.sin(th), y: k.y + SEG.thigh * Math.cos(th) };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Session } from '../js/core/session.js';
 import { exercises } from '../js/exercises/index.js';
 import { defaultLimits } from '../js/settings.js';
+import { framingHint } from '../js/core/framing.js';
 import { series, landmarks, ASPECT, STAND } from './skeleton.js';
 
 const [squat, rdl] = exercises;
@@ -51,6 +52,22 @@ test('calcanhar levantado é apontado; pé tapado fica "não avaliado" sem repro
   const alter = (lm) => { lm[29].visibility = 0.1; return lm; };
   const { last } = run(squat, series(SQ, { alter }));
   assert.equal(status(last, 'calcanhar'), 'na'); assert.equal(last.verdict, 'boa');
+});
+test('ponto do calcanhar oscila, mas o tornozelo não sobe: não acusa', () => {
+  const alter = (lm, { f }) => { lm[29].y -= 0.022 * f; return lm; };
+  const { last, verdicts } = run(squat, series(SQ, { alter }));
+  assert.equal(status(last, 'calcanhar'), 'na'); assert.deepEqual(verdicts, ['boa', 'boa', 'boa']);
+});
+test('enquadramento: diz para que lado ajustar', () => {
+  const moved = (dx, dy, view) => landmarks(STAND, view).map((p) => ({ ...p, x: p.x + dx, y: p.y + dy }));
+  assert.equal(framingHint(landmarks(STAND), ASPECT), null);
+  assert.equal(framingHint(landmarks(SQ), ASPECT), null, 'agachar não é estar longe');
+  assert.equal(framingHint(null, ASPECT).id, 'ninguem');
+  assert.equal(framingHint(moved(0, 0.1), ASPECT).id, 'baixo');
+  assert.equal(framingHint(moved(0, -0.5), ASPECT).id, 'cima');
+  assert.equal(framingHint(moved(0.48, 0), ASPECT).id, 'lado');
+  assert.equal(framingHint(moved(0, 0.1, { scale: 0.8 }), ASPECT).id, 'afaste');
+  assert.equal(framingHint(moved(0, 0, { scale: 0.15 }), ASPECT).id, 'perto');
 });
 test('descida rápida é apontada', () => {
   assert.equal(run(squat, series(SQ, { down: 0.9 })).last.cue, 'Desça mais devagar.');

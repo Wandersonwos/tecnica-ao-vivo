@@ -14,8 +14,13 @@ O arquivo `.nojekyll` é oculto; se ele não subir, não faz mal. Em conta gratu
 
 ## Filmar
 
-- Celular na vertical, a cerca de 1 m do chão e a uns 3 m de você, exatamente de lado.
-- Corpo inteiro no quadro, com folga acima da cabeça. Se você é alto, confira em pé.
+- Celular na vertical, a uns 3 m de você, exatamente de lado.
+- A altura não precisa ser exata. O que distorce os ângulos é inclinar o celular: pelos cálculos, a 3 m e com 15° de
+  inclinação, o erro chega a uns 4° com o celular a 1 m do chão e a 2,5° a 30 cm. Prefira baixo e pouco inclinado.
+- Dos ombros aos pés no quadro. Antes da série o app diz o que está cortado e só começa quando o corpo cabe
+  (ou após 30 s de espera).
+- **Lente panorâmica:** o app usa o zoom mais aberto da câmera. Se o Chrome mostrar mais de uma lente do mesmo lado,
+  aparece o botão *Trocar lente* antes da primeira repetição, e a escolha fica guardada. Alguns celulares não liberam a panorâmica para sites.
 - Escolha o lado em que os cabos e o braço da máquina menos tapam ombro, quadril, joelho e tornozelo.
 - Roupa que contraste com o fundo ajuda.
 
@@ -36,12 +41,13 @@ considera boa, use *Analisar um vídeo do celular* e compare os ângulos com os 
 
 ## O que já foi testado, e o que falta
 
-- 19 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente.
+- 21 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
 - Modelo real sobre um manequim desenhado com ângulos conhecidos, nos dois exercícios: erros de até uns 5°.
 - Modelo real em 10 clipes de agachamento sem carga de pessoas (conjunto UCF101, 240p, não incluídos aqui).
   Nos sete de lado: dois bem avaliados, três contados mas marcados "não avaliada" e dois em que o modelo se perdeu
   e o app avisou. Nos três de frente, nada foi contado. Nenhum "Boa!" com pontos errados.
-- **Falta testar:** celular Android de verdade, a máquina de cabos, barra e cabos na frente do corpo, e terra romeno com uma pessoa real.
+- Primeiro uso num Android real: funcionou, mas acusava calcanhar levantado sem motivo. Corrigido: agora o tornozelo também precisa subir.
+- **Falta testar:** a correção do calcanhar e a troca de lente no celular.
 
 O erro mais comum do modelo foi pôr o quadril à frente do lugar no fundo do agachamento. Isso faz a descida parecer
 mais curta do que foi. Se o app pedir "Desça mais" e o vídeo mostrar coxa paralela, afrouxe o limite de amplitude.
