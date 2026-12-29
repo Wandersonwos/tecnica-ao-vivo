@@ -1,0 +1,65 @@
+// Medidas em 2D no plano da imagem. Com a câmera de lado, este é o plano do movimento.
+// Coordenadas normalizadas do MediaPipe são corrigidas pela proporção do quadro,
+// senão os ângulos sairiam distorcidos.
+
+export const POINTS = {
+  left: { ear: 7, shoulder: 11, elbow: 13, wrist: 15, hip: 23, knee: 25, ankle: 27, heel: 29, toe: 31 },
+  right: { ear: 8, shoulder: 12, elbow: 14, wrist: 16, hip: 24, knee: 26, ankle: 28, heel: 30, toe: 32 },
+};
+
+export const POINT_NAMES = {
+  shoulder: 'ombro', hip: 'quadril', knee: 'joelho', ankle: 'tornozelo', heel: 'calcanhar', toe: 'ponta do pé',
+};
+
+const DEG = 180 / Math.PI;
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Ângulo interno (0–180°) no ponto b. */
+export function angleAt(a, b, c) {
+  const ux = a.x - b.x, uy = a.y - b.y, vx = c.x - b.x, vy = c.y - b.y;
+  return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) * DEG;
+}
+
+/** Pontos de um lado do corpo, em unidades de altura da imagem. */
+export function sidePoints(landmarks, side, aspect) {
+  const out = {};
+  for (const [name, i] of Object.entries(POINTS[side])) {
+    const p = landmarks[i];
+    out[name] = { x: p.x * aspect, y: p.y, v: p.visibility ?? 0 };
+  }
+  return out;
+}
+
+/** +1 se a pessoa olha para a direita da imagem, -1 para a esquerda. */
+export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
+
+/**
+ * Ângulos em graus:
+ *  kneeFlexion / hipFlexion: 0 = articulação estendida
+ *  trunk:  inclinação da linha quadril–ombro; 0 = vertical, 90 = horizontal, + = para a frente
+ *  tibia:  inclinação da canela; 0 = vertical, + = joelho à frente do tornozelo
+ *  thigh:  coxa em relação ao chão; 90 = em pé, 0 = paralela, negativo = quadril abaixo do joelho
+ *  foot:   inclinação do pé; aumenta quando o calcanhar sobe
+ */
+export function measure(p, dir) {
+  const thighLen = dist(p.hip, p.knee);
+  return {
+    kneeFlexion: 180 - angleAt(p.hip, p.knee, p.ankle),
+    hipFlexion: 180 - angleAt(p.shoulder, p.hip, p.knee),
+    trunk: Math.atan2((p.shoulder.x - p.hip.x) * dir, p.hip.y - p.shoulder.y) * DEG,
+    tibia: Math.atan2((p.knee.x - p.ankle.x) * dir, p.ankle.y - p.knee.y) * DEG,
+    thigh: thighLen ? Math.asin(Math.max(-1, Math.min(1, (p.knee.y - p.hip.y) / thighLen))) * DEG : 0,
+    foot: Math.atan2(p.toe.y - p.heel.y, Math.abs(p.toe.x - p.heel.x)) * DEG,
+  };
+}
+
+export const lengths = (p) => ({
+  trunk: dist(p.shoulder, p.hip), thigh: dist(p.hip, p.knee), shank: dist(p.knee, p.ankle),
+});
+
+export function median(values) {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = v.length >> 1;
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}

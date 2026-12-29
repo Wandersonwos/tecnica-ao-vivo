@@ -1,0 +1,126 @@
+// Junta tudo: recebe pontos do corpo com o instante e devolve eventos.
+// Não conhece câmera, tela nem voz, por isso roda igual nos testes.
+import { measure, facing, median } from './geometry.js';
+import { assess, pickSide } from './quality.js';
+import { RepDetector } from './rep.js';
+import { evaluateRep } from './checks.js';
+
+const CALIBRATION_S = 0.6;   // tempo parado em pé
+const LOST_RESET_S = 3;      // sem visão por este tempo: recalibra
+const LOST_WARN_S = 1;       // avisa que não está vendo
+
+export class Session {
+  /** options: { minVisibility, lengthTolerance, marginDeg, marginSec } (lidos a cada quadro) */
+  constructor(exercise, limits, options) {
+    Object.assign(this, { exercise, limits, options });
+    this.detector = new RepDetector(exercise.reps, exercise.signal);
+    this.reps = [];
+    this.state = 'calibrando';
+    this.base = null;
+    this.side = null;
+    this.window = [];
+    this.frame = null;
+    this.badSince = null;
+    this.badReason = null;
+    this.warned = false;
+    this.reached = false;
+  }
+
+  /** landmarks: 33 pontos normalizados ou null. t em segundos. */
+  push(t, landmarks, aspect) {
+    const events = [];
+    if (landmarks && !this.base) this.side = pickSide(landmarks);
+    const q = assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base });
+    let m = null;
+    if (q.points) {
+      m = measure(q.points, this.base?.dir ?? facing(q.points));
+      const feet = Math.min(q.points.heel.v, q.points.toe.v) >= this.options.minVisibility;
+      m.heelRise = feet && Number.isFinite(this.base?.foot) ? m.foot - this.base.foot : null;
+      if (!feet) m.foot = null;
+    }
+    this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, m };
+
+    if (this.state === 'calibrando') this.#calibrate(t, q, m, events);
+    else this.#track(t, q.ok ? m : null, events);
+    this.#watchVisibility(t, events);
+    return events;
+  }
+
+  #calibrate(t, q, m, events) {
+    const standing = q.ok && m.kneeFlexion < 25 && m.trunk < 25 && m.trunk > -20 && m.hipFlexion < 35;
+    if (!standing) {
+      this.window = [];
+      if (q.ok) this.frame = { ...this.frame, ok: false, reason: 'fiqueEmPe' };
+      return;
+    }
+    this.window.push({ t, m, len: q.len, hip: q.points.hip, dir: facing(q.points), side: this.side });
+    const xs = this.window.map((w) => w.hip.x), ys = this.window.map((w) => w.hip.y);
+    const travel = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const last = this.window[0];
+    if (travel > 0.15 * q.len.trunk || last.side !== this.side || last.dir !== facing(q.points)) {
+      this.window = [];
+      return;
+    }
+    if (t - last.t < CALIBRATION_S || this.window.length < 5) return;
+    const med = (f) => median(this.window.map(f));
+    this.base = {
+      dir: last.dir,
+      foot: med((w) => w.m.foot),
+      signal: med((w) => this.exercise.signal(w.m)),
+      len: { trunk: med((w) => w.len.trunk), thigh: med((w) => w.len.thigh), shank: med((w) => w.len.shank) },
+    };
+    this.window = [];
+    this.detector.reset(this.base);
+    this.state = 'ativo';
+    events.push({ type: 'pronto' });
+  }
+
+  #track(t, m, events) {
+    const rep = this.detector.push(t, m);
+    if (rep) this.#record(rep, events);
+    if (!this.detector.moving) this.reached = false;
+    else if (m && !this.reached && this.exercise.progress(m, this.limits) >= 1) {
+      this.reached = true;
+      events.push({ type: 'amplitude' });
+    }
+    if (rep?.topIncomplete) this.reached = false;
+  }
+
+  #record(rep, events) {
+    const { marginDeg, marginSec } = this.options;
+    const result = evaluateRep(rep, this.exercise, this.limits, { deg: marginDeg, sec: marginSec });
+    const entry = {
+      number: this.reps.length + 1, ...result,
+      tempo: { descent: rep.descent, pause: rep.pause, ascent: rep.ascent, total: rep.total },
+    };
+    this.reps.push(entry);
+    events.push({ type: 'repeticao', rep: entry });
+  }
+
+  #watchVisibility(t, events) {
+    if (this.frame.ok) {
+      if (this.warned) events.push({ type: 'visaoVoltou' });
+      this.badSince = null; this.warned = false;
+      return;
+    }
+    this.badSince ??= t;
+    const lost = t - this.badSince;
+    if (lost >= LOST_WARN_S && (!this.warned || this.badReason !== this.frame.reason)) {
+      this.warned = true;
+      this.badReason = this.frame.reason;
+      events.push({ type: 'semVisao', reason: this.frame.reason, hidden: this.frame.hidden });
+    }
+    if (this.state === 'ativo' && lost >= LOST_RESET_S) {
+      const rep = this.detector.flush();
+      if (rep) this.#record(rep, events);
+      this.state = 'calibrando';
+      this.base = null;
+      this.window = [];
+      this.detector.reset(null);
+      events.push({ type: 'recalibrar' });
+    }
+  }
+
+  get phase() { return this.state === 'calibrando' ? 'calibrando' : this.detector.phase; }
+  removeLast() { return this.reps.pop(); }
+}
