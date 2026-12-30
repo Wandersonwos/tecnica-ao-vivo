@@ -18,9 +18,10 @@ function leg(p, dir) {
 }
 
 // Diferença de direção pelo caminho curto: 170 e -170 estão a 20 graus.
-const awayFrom = (rest, l) => Math.abs(((l.thighUp - rest + 540) % 360) - 180);
+// Sem `rest` (ponte), a perna que se move é a mais esticada.
+const awayFrom = (rest, l) => rest === null ? 180 - l.knee : Math.abs(((l.thighUp - rest + 540) % 360) - 180);
 
-export function assessLegs(landmarks, { side, aspect, base, minVisibility, lengthTolerance, rest }) {
+export function assessLegs(landmarks, { side, aspect, base, minVisibility, lengthTolerance, rest, rigid = ['trunk', 'thigh', 'shank'] }) {
   if (!landmarks) return { ok: false, reason: 'semPessoa', hidden: [] };
   const points = sidePoints(landmarks, side, aspect), far = sidePoints(landmarks, side === 'left' ? 'right' : 'left', aspect);
   const len = { trunk: dist(points.shoulder, points.hip), thigh: dist(points.hip, points.knee), shank: dist(points.knee, points.ankle) };
@@ -34,7 +35,7 @@ export function assessLegs(landmarks, { side, aspect, base, minVisibility, lengt
   if (hidden.length) return result('pontosOcultos', hidden.map((n) => NAMES[n]));
   if (len.trunk + len.thigh + len.shank < 0.3) return result('longe');
   if (Math.max(dist(points.shoulder, far.shoulder), dist(points.hip, far.hip)) / (base?.len.trunk ?? len.trunk) > 0.45) return result('naoLateral');
-  if (base && Object.keys(len).some((k) => Math.abs(len[k] / base.len[k] - 1) > lengthTolerance + (k === 'thigh' ? 0.08 : 0))) return result('incoerente');
+  if (base && rigid.some((k) => Math.abs(len[k] / base.len[k] - 1) > lengthTolerance + (k === 'thigh' ? 0.08 : 0))) return result('incoerente');
 
   // Perna de lá parada e escondida é o normal, e não faz falta. Se é ela que se move, precisa ser vista.
   const dir = base?.dir ?? facingProne(points);
@@ -44,13 +45,15 @@ export function assessLegs(landmarks, { side, aspect, base, minVisibility, lengt
   return result(null);
 }
 
-/** Medidas da perna que mais se afastou de `rest` (coxa parada: 90 deitado, -90 de quatro). */
+/** Medidas da perna que mais se afastou de `rest` (coxa parada: 90 deitado, -90 de quatro, null: a mais esticada).
+ * tilt: ombros acima do quadril, + ; bend: dobra ombro–quadril–joelho do lado de cá, 0 = em linha, + = quadril caído. */
 export function measureLegs(points, far, dir, rest) {
   const near = leg(points, dir), other = leg(far, dir);
   const farSeen = Math.min(far.knee.v, far.ankle.v) >= FAR_VISIBLE;
   const away = (l) => awayFrom(rest, l);
   const m = farSeen && away(other) > away(near) ? other : near;
-  return { ...m, away: away(m), tilt: Math.atan2(points.hip.y - points.shoulder.y, (points.shoulder.x - points.hip.x) * dir) * DEG };
+  const tilt = Math.atan2(points.hip.y - points.shoulder.y, (points.shoulder.x - points.hip.x) * dir) * DEG;
+  return { ...m, away: away(m), tilt, bend: near.thighUp + tilt };
 }
 
 export const legView = (legRest) => ({

@@ -16,7 +16,10 @@ export function draw(canvas, frame, { minVisibility, mirrored, angles, arm = fal
   ctx.setLineDash(frame.ok ? [] : [unit * 2, unit * 2.5]);
   const line = (a, b) => { ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); };
   const o = frame.other; // de frente: os dois braços e o tronco
-  if (o) {
+  if (o && frame.view === 'deitado') { // de lado, de frente para a câmera: tronco e pernas
+    line(p.shoulder, o.shoulder); line(p.hip, o.hip);
+    for (const s of [p, o]) { line(s.shoulder, s.hip); line(s.hip, s.knee); if (s.ankle.v >= minVisibility) line(s.knee, s.ankle); }
+  } else if (o) {
     for (const s of [p, o]) { line(s.shoulder, s.elbow); line(s.shoulder, s.hip); if (s.wrist.v >= minVisibility) line(s.elbow, s.wrist); }
     line(p.shoulder, o.shoulder); line(p.hip, o.hip);
   } else if (frame.far) { // deitado ou de quatro: as duas pernas
@@ -24,7 +27,7 @@ export function draw(canvas, frame, { minVisibility, mirrored, angles, arm = fal
     for (const s of [p, frame.far]) { line(s.hip, s.knee); line(s.knee, s.ankle); }
   } else for (const [a, b] of arm ? [...CHAIN, ...ARM] : CHAIN) line(p[a], p[b]);
   ctx.setLineDash([]);
-  const dots = o ? [p, o].flatMap((s) => [s.shoulder, s.elbow, s.hip])
+  const dots = o ? [p, o].flatMap((s) => [s.shoulder, frame.view === 'deitado' ? s.knee : s.elbow, s.hip])
     : ['shoulder', 'hip', 'knee', 'ankle', 'heel', 'toe', ...(arm ? ['elbow', 'wrist'] : [])].map((n) => p[n]);
   for (const q of dots) {
     ctx.beginPath(); ctx.arc(...at(q), unit * 1.1, 0, 7);
@@ -39,6 +42,7 @@ export function draw(canvas, frame, { minVisibility, mirrored, angles, arm = fal
   };
   const r = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
   if (frame.far) { label(p.hip, `perna ${r(frame.m.legUp)}`); label(p.knee, `joelho ${r(frame.m.knee)}`); return; }
+  if (o && frame.view === 'deitado') { label(p.hip, `quadril ${r(frame.m.sag)}`); label(p.knee, `perna ${r(frame.m.legUp)}`); return; }
   if (o) { label(p.elbow, r(frame.m.abdL)); label(o.elbow, r(frame.m.abdR)); return; }
   label(p.shoulder, `tronco ${r(frame.m.trunk)}`);
   label(p.hip, `quadril ${r(frame.m.hipFlexion)}`);

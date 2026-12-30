@@ -209,6 +209,29 @@ Não achei estudo do exercício alternado. Braço parado embaixo é o que o app 
 o braço parado no alto [57], e nesse caso a contagem não funciona. A mão desce até perto do queixo [57].
 Extensão (30°), altura embaixo (40% do tronco) e inclinação para o lado (8°) são escolhas do app.
 
+## Deitado de lado: elevação da perna, concha e prancha com joelhos
+
+Filmados com a frente do corpo para a câmera. Nenhuma fonte dá tolerância de execução em graus.
+
+| Exercício | Da fonte | Escolha do app |
+|---|---|---|
+| Elevação lateral da perna | Joelho de cima esticado, abertura de cerca de 30°, 2 s para subir e 2 s para descer [58] | Mínimo de 25°, joelho até 25°, tronco até 10° |
+| Concha | Quadris a cerca de 45°, joelhos dobrados, pés juntos [58]. Não achei número para a abertura | Joelhos se afastam 30% do tronco (20 a 25° de coxa) |
+| Prancha lateral com joelhos | Cotovelo embaixo do ombro, quadril elevado, joelho de baixo no chão [59] | Dobra de até 12° (caído) e 15° (alto), cotovelo até 20° |
+
+- **Não se vê:** o quadril rodar para trás, erro principal da concha. O app avisa na tela.
+
+## Ponte com extensão de perna
+
+Num teste de resistência de ponte com uma perna, mudar cerca de 10° no quadril já conta como perda de forma, julgada a olho [60];
+ali a perna livre não estende. O app usa 12° e, para o joelho, 40°, porque o modelo leve lê a perna mais dobrada do que está.
+Não achei tempo nem ritmo recomendados.
+
+## Abdominal sentado com corda
+
+De costas para a polia, corda junto à cabeça, quadril parado, movimento lento [61]. Não achei amplitude medida.
+O app pede 30° a mais que no início, por escolha própria.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -279,5 +302,9 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 55. ACE, *Bird Dog*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/) (orientação de treino, lida por resumo)
 56. Healthline, *Toe Taps*, 2019. [Artigo](https://www.healthline.com/health/toe-taps) (orientação de treino, lida por resumo)
 57. Sweat, *Alternating Shoulder Press*, em pé. [Página](https://sweat.com/exercises/alternating-shoulder-press.md) (orientação de treino, lida por resumo)
+58. Boren K et al., *Electromyographic Analysis of Gluteus Medius and Gluteus Maximus*, 2011. [PMC3201064](https://pmc.ncbi.nlm.nih.gov/articles/PMC3201064) (métodos, lidos por resumo)
+59. ACE, *Side Plank – modified*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/100/side-plank-modified) (orientação de treino, lida por resumo)
+60. Worst e Henderson, teste de ponte com uma perna, 2026. [IJSPT](https://ijspt.scholasticahq.com/article/154592) (lido por resumo)
+61. Bodybuilding.com, *Cable Seated Crunch*. [Página](https://bodybuilding.com/exercises/cable-seated-crunch) (só o trecho da busca)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

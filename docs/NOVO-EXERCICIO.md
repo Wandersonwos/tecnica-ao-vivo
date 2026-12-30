@@ -42,6 +42,8 @@ Parados (`js/core/postura.js`): use `hold: { inPose }` no lugar de `signal`, `re
 De frente (`js/core/frente.js`): `view: 'frente'`, com as medidas `abdL`, `abdR`, `abd`, `uneven` e `lean`. Pernas e mãos podem ficar fora da imagem.
 Com `points` incluindo o punho, há também `hand` e `elbow` do braço mais alto. `rigid` diz o que não pode encurtar.
 Uma perna de cada vez, deitado ou de quatro (`js/core/pernas.js`): espalhe `...legView(90)` ou `...legView(-90)`; as medidas são da perna que se move.
+`legView(null)`: a perna que se move é a mais esticada (ponte); `bend` diz se o quadril caiu.
+Deitado de lado, com a frente para a câmera (`js/core/deitado.js`): `...lyingView`, com `points` (lado de cima) e `low` (lado de baixo). No manequim, `manequim.py lado`.
 `perCount: 2` evita encerrar a série na metade se a máquina contar o par. `manequim.py corpo` move cada membro sozinho.
 Unidade `%`: o valor já vem em porcentagem (45 = 45%).
 

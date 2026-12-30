@@ -5,6 +5,7 @@
 # livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
 # de frente: manequim.py frente saida.webm "[(segundos,(braço esq., braço dir., tronco para o lado)), ...]"; MANEQUIM_ESCALA maior corta pés e mãos
 # dois lados: manequim.py corpo saida.webm "[(segundos,(quadril x, y, 9 direções)), ...]" (ver a função corpo)
+# deitado de lado, de frente para a câmera: manequim.py lado ... (ver a função lado)
 # Mais dois ângulos opcionais, (…,abertura do braço, abertura do antebraço), apontam-nos para a câmera: 90 = só para ela.
 # Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X, MANEQUIM_Y (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
@@ -119,12 +120,43 @@ def corpo(hx,hy,trunk,tn,sn,tf,sf,an,fn,af,ff,bg):
     d.ellipse([x-r*.2,y-r*.2,x+r*.12,y+r*.15],fill=dark);d.polygon([(x+r*.1,y-up*r*.9),(x-r*.15,y-up*r*.9),(x,y-up*r*1.25)],fill=skin)
     arm(an,fn,skin,(150,42,38))
     return im.resize((W,H),Image.LANCZOS)
+def lado(hx,hy,trunk,kx,ky,ax,ay,kx2,ky2,ax2,ay2,plank,bg):
+    # deitado de lado, com a frente do corpo para a câmera: meio do quadril (metros), direção do tronco (180 = cabeça à esquerda),
+    # joelho e tornozelo de cima e de baixo como aparecem na imagem, a partir de cada quadril, e plank (1 = apoiado no antebraço)
+    im=bg.copy();d=ImageDraw.Draw(im)
+    P=lambda x,y:((W*.5+(x+OX)*PX)*S,(H*.93-(y+OY)*PX)*S)
+    u=(math.cos(trunk*R),math.sin(trunk*R));n=(u[1],-u[0]) if -u[0]>0 else (-u[1],u[0])
+    at=lambda a,b:(hx+u[0]*a+n[0]*b,hy+u[1]*a+n[1]*b)
+    def limb(a,b,ra,rb,c):
+        (x1,y1),(x2,y2)=P(*a),P(*b)
+        for hl in (0,1):
+            for i in range(41):
+                f=i/40;r=(ra+(rb-ra)*f+.01*math.sin(math.pi*f))*PX*S;x=x1+(x2-x1)*f;y=y1+(y2-y1)*f
+                if hl: r*=.5;y-=r*.6
+                d.ellipse([x-r,y-r,x+r,y+r],fill=tuple(min(255,int(v*1.1)+6) for v in c) if hl else c)
+    skin=(198,150,120);dark=(180,134,106);shirt=(170,50,45);short=(35,40,60)
+    for s,k,a,c in ((-1,(kx2,ky2),(ax2,ay2),dark),(1,(kx,ky),(ax,ay),skin)):
+        hip=at(0,s*.09);kn=(hip[0]+k[0],hip[1]+k[1]);an=(hip[0]+a[0],hip[1]+a[1])
+        limb(kn,an,.058,.038,c);limb(an,(an[0]+.07,an[1]-.05),.045,.03,(230,230,235));limb(hip,kn,.1,.062,c);limb(hip,(hip[0]+k[0]*.65,hip[1]+k[1]*.65),.11,.085,short)
+    limb(at(0,0),at(0,0),.15,.15,short);lo,hi=at(TR,-.17),at(TR,.17)
+    if plank:
+        el=(lo[0],lo[1]-.186*L);limb(el,(el[0]-.12,el[1]),.043,.035,dark);limb(lo,el,.06,.045,dark)
+    else: limb(lo,at(TR+.33,-.16),.06,.045,dark);limb(at(TR+.33,-.16),at(TR+.45,-.02),.043,.035,dark)
+    d.polygon([P(*at(0,-.16)),P(*at(0,.16)),P(*at(TR+.03,.19)),P(*at(TR+.03,-.19))],fill=shirt)
+    q=at(TR+.27,0);limb(at(TR,0),at(TR+.14,0),.055,.055,skin)
+    f=Image.new('RGBA',(int(3*PX*S*.2),)*2);g=ImageDraw.Draw(f);r=.1*PX*S;c=f.size[0]/2
+    g.ellipse([c-r*.85,c-r*1.2,c+r*.85,c+r*1.2],fill=skin);g.pieslice([c-r*.9,c-r*1.28,c+r*.9,c+r*.7],180,360,fill=(45,30,25));g.ellipse([c-r*.72,c-r*.5,c+r*.72,c+r*1.12],fill=skin)
+    for s in (-1,1): g.ellipse([c+s*r*.32-r*.1,c-r*.02,c+s*r*.32+r*.1,c+r*.12],fill=(30,25,25))
+    g.polygon([(c,c+r*.1),(c-r*.1,c+r*.42),(c+r*.1,c+r*.42)],fill=(170,125,98));g.line([c-r*.25,c+r*.68,c+r*.25,c+r*.68],fill=(140,70,65),width=8)
+    f=f.rotate(trunk-90,resample=Image.BICUBIC);x,y=P(*q);im.paste(f,(int(x-c),int(y-c)),f)
+    el=at(TR-.3,.2);limb(hi,el,.06,.045,skin);limb(hi,at(TR-.14,.19),.07,.06,(150,42,38));limb(el,at(.03,.13),.043,.035,skin)
+    return im.resize((W,H),Image.LANCZOS)
 ex,out,reps=sys.argv[1],sys.argv[2],eval(sys.argv[3])
-pose=lambda q:front(*q,bg=bg) if ex=='frente' else corpo(*q,bg) if ex=='corpo' else frame(*q[:3],ex,bg,q[3:] or None)
+pose=lambda q:front(*q,bg=bg) if ex=='frente' else corpo(*q,bg) if ex=='corpo' else lado(*q,bg) if ex=='lado' else frame(*q[:3],ex,bg,q[3:] or None)
 p=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 15 -i - -c:v libvpx -b:v 3M -deadline realtime {out}".split(),stdin=subprocess.PIPE)
 st=(6,3,4)
 if ex=='braco': st,reps=reps[0],reps[1:]
-keys=reps if ex in ('seq','frente','corpo') else None
+keys=reps if ex in ('seq','frente','corpo','lado') else None
 if keys: st,reps=keys[0][1],[]
 def emit(f,b):
     q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q[:3],ex,bg,q[3:] or None).tobytes())

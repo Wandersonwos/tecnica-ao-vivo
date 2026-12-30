@@ -29,10 +29,16 @@ import deadBug from './dead-bug.js';
 import toques from './toques-ponta.js';
 import birdDog from './bird-dog.js';
 import alternado from './desenvolvimento-alternado.js';
+import pernaLado from './perna-de-lado.js';
+import concha from './concha.js';
+import pranchaLateral from './prancha-lateral.js';
+import pontePerna from './ponte-perna.js';
+import abdominalSentado from './abdominal-sentado.js';
 
 export const exercises = [
   agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte,
   supinoReto, supinoInclinado, supinoFechado, puxadaAjoelhado, puxadaSentado,
   crucifixo, facePull, abdominal, prancha, lateral,
   deadBug, toques, birdDog, alternado,
+  pontePerna, pernaLado, concha, pranchaLateral, abdominalSentado,
 ];

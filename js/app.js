@@ -15,7 +15,7 @@ import { initDay, renderDay, pendingSteps, markDone, sideText } from './dia.js';
 const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('desenho');
 const VERDICT = { boa: 'Boa', atencao: 'No limite', corrigir: 'Corrigir', naoAvaliada: 'Não avaliada' };
-const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando', puxada: 'Puxando', segurando: 'Segurando', extensao: 'Estendendo' };
+const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando', puxada: 'Puxando', segurando: 'Segurando', extensao: 'Estendendo', abertura: 'Abrindo' };
 /** Remada e rosca começam subindo; ao empurrar para a frente, é ida e volta. */
 const phaseWords = (ex) => ex.words ?? (ex.pullsUp ? ['subida', 'descida'] : ['descida', 'subida']);
 const phaseText = (p) => {
@@ -257,7 +257,7 @@ function guided(me, t, events, now) {
 }
 /** Ao passar de um exercício filmado de lado para um de frente, ou o contrário, avisa para virar. */
 function turnTo(steps, index) {
-  const view = (s) => { const ex = exerciseFor(s.machine); return ex && (ex.view ?? 'lado'); };
+  const view = (s) => { const ex = exerciseFor(s.machine); return ex && (['frente', 'deitado'].includes(ex.view) ? 'frente' : 'lado'); };
   const now = view(steps[index]);
   if (!now || steps[index - 1]?.machine === steps[index].machine) return null;
   const before = steps.slice(0, index).map(view).filter(Boolean).at(-1) ?? 'lado';

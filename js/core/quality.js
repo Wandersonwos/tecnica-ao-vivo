@@ -18,6 +18,8 @@ export const REASONS = {
   posicaoInicial: { screen: 'Fique na posição inicial, parado um instante', voice: 'Fique na posição inicial, parado, para começar.' },
   posicaoFrente: { screen: 'Fique de frente, braços ao lado do corpo', voice: 'Fique de frente para o celular, com os braços ao lado do corpo.' },
   posicaoOmbros: { screen: 'Fique de frente, mãos na altura dos ombros', voice: 'Fique de frente para o celular, com as mãos na altura dos ombros.' },
+  posicaoDeLado: { screen: 'Deite-se de lado, de frente para o celular, e fique parado', voice: 'Deite-se de lado, de frente para o celular, e fique parado para começar.' },
+  posicaoPranchaLateral: { screen: 'Fique na prancha lateral, de frente para o celular', voice: 'Fique na prancha lateral, de frente para o celular, para começar.' },
   naoFrontal: { screen: 'Fique de frente para a câmera', voice: 'Fique de frente para o celular.' },
   foraDoPlano: { screen: 'Abra os braços para os lados, não para a frente', voice: 'Abra os braços para os lados, não para a frente.' },
   posicaoPrancha: { screen: 'Fique na prancha, corpo reto e parado', voice: 'Fique na prancha, com o corpo reto, para começar.' },
