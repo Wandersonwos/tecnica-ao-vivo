@@ -100,7 +100,7 @@ test('thruster: agachamento tapado nunca é "boa"', () => {
 });
 
 test('segurar a carga no alto, com o outro braço escondido, não encerra a série', () => {
-  for (const [id, pose, secs] of [['desenvolvimento-sentado', CASES['desenvolvimento-sentado'].end, 3], ['puxada-bracos-estendidos', { knee: 20, tibia: 6, trunk: 30, arm: 150, elbow: 5 }, 3]]) {
+  for (const [id, pose, secs, ends] of [['desenvolvimento-sentado', CASES['desenvolvimento-sentado'].end, 3, 4], ['puxada-bracos-estendidos', { knee: 20, tibia: 6, trunk: 30, arm: 150, elbow: 5 }, 8, 10]]) {
     const step = { reps: 8, rest: 30 };
     const g = new Guide([step, step], () => new Session(find(id), defaultLimits(find(id)), OPT));
     const lm = () => { const l = landmarks(pose); for (const i of [12, 14, 16]) l[i].visibility = 0.1; return l; };
@@ -108,7 +108,7 @@ test('segurar a carga no alto, com o outro braço escondido, não encerra a sér
     for (; t < 4.5; t += 0.05) seen.push(...g.push(t, landmarks(STAND), ASPECT));
     for (const end = t + secs; t < end; t += 0.05) seen.push(...g.push(t, lm(), ASPECT));
     assert.ok(!seen.some((e) => e.type === 'serie'), id);
-    for (const end = t + 2; t < end; t += 0.05) seen.push(...g.push(t, lm(), ASPECT));
-    assert.ok(seen.some((e) => e.type === 'serie'), `${id}: segurar 4 s ainda encerra`);
+    for (const end = t + 3; t < end; t += 0.05) seen.push(...g.push(t, lm(), ASPECT));
+    assert.ok(seen.some((e) => e.type === 'serie'), `${id}: segurar ${ends} s ainda encerra`);
   }
 });

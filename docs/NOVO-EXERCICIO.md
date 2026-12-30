@@ -29,7 +29,10 @@ movimentos parecidos que não são repetição. Para o valor inicial use `rep.at
 
 Empurrar: `js/core/empurrar.js`, com `reach` e `lift` (mão em % da coxa). Quadril, deitado ou no banco: `js/core/ponte.js`.
 `words` troca os nomes das fases, `reps.keep` guarda os segundos anteriores para `rep.untilPeak` (movimentos em duas partes)
-e `overhead: true` é obrigatório se os braços ficam no alto: sem ele, segurar a carga parece o sinal de "terminei".
+e `overhead` é obrigatório se os braços ficam no alto (`'carga'` no fim do movimento, `'descanso'` entre repetições): sem ele, segurar a carga parece o sinal de "terminei".
+
+Supinos: `js/core/supino.js`, contados por `elbowLift`, porque deitado o punho aparece mal. Puxadas altas: `js/core/puxada-alta.js`.
+Ajoelhado, use `facing: facingKneeling`. Os testes sintéticos não mostram os desvios do modelo: passe sempre o manequim.
 
 Para testar com o modelo real, gere poses livres com `ferramentas/manequim.py seq`. Um navegador em segundo plano entrega
 cerca de 1 imagem por segundo: passe o vídeo quadro a quadro.

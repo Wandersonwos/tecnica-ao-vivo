@@ -12,7 +12,7 @@ export default {
   points: pushPoints,
   rigid: ['thigh'], // ao erguer os braços o ombro sobe e o tronco parece mais comprido
   pullsUp: true,
-  overhead: true,
+  overhead: 'carga',
   startPose: (m) => m.thigh < 40 && Math.abs(m.trunk) < 35 && m.lift > -55 && m.lift < 60,
   startReason: 'posicaoInicial',
 

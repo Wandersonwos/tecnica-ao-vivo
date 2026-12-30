@@ -28,7 +28,7 @@ Para mudar a versão do MediaPipe: altere a Action, o `SHA256SUMS` e o nome do c
 
 ## Estado
 
-Prontos, de lado: os 15 módulos de `js/exercises/index.js` (partes 1a e 1b completas, e da parte 3 o desenvolvimento sentado e as elevações de quadril).
+Prontos, de lado: os 20 módulos de `js/exercises/index.js` (partes 1a e 1b completas, as puxadas altas da parte 2, e da parte 3 os supinos, o desenvolvimento sentado e as elevações de quadril).
 
 Treino do dia:
 
@@ -36,7 +36,7 @@ Treino do dia:
 - `js/nomes.js`: nome em inglês da máquina → módulo e nome em português.
 - Novo link: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis, atualizar `privado/treinos.json` (sem cargas) e rodar `ferramentas/gerar-link.mjs`.
 - Falta o usuário confirmar no celular: o sinal do braço, os tempos de aviso e preparo no início de `guia.js`, se o
-  relógio acompanha o da máquina e os treze exercícios novos.
+  relógio acompanha o da máquina e os dezoito exercícios novos.
 
 ## Próximo passo: mais exercícios
 
@@ -45,8 +45,8 @@ módulo, testar, registrar as referências. A classificação é uma previsão, 
 
 | Parte | Exercícios (nome na máquina) | O que falta no núcleo |
 |---|---|---|
-| 2. De frente | Standing Dual-Handle Lateral Raise, Bent-Over Dual-Handle Reverse Fly, Standing Tricep Rope Face Pull (Rear Delts), Kneeling Barbell Lat Pulldown, Seated Dual-Handle Lat Pulldown | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados. Exige virar o corpo ou mudar o celular no meio do treino: ver antes se a vista de lado basta |
-| 3. Banco e chão | Barbell Bench Press, Incline Barbell Bench Press, Barbell Narrow Grip Bench Press, Seated Alternating Shoulder Press (a câmera só vê um dos braços), Bridge With Leg Extension, Dead Bug, Bird Dog, Kneeling Tricep Rope Crunch, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
+| 2. De frente | Standing Dual-Handle Lateral Raise, Bent-Over Dual-Handle Reverse Fly, Standing Tricep Rope Face Pull (Rear Delts) | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados. Exige virar o corpo ou mudar o celular no meio do treino: ver antes se a vista de lado basta |
+| 3. Banco e chão | Seated Alternating Shoulder Press (a câmera só vê um dos braços), Bridge With Leg Extension, Dead Bug, Bird Dog, Kneeling Tricep Rope Crunch, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
 | 4. Parados | Bodyweight Plank, Mat Side Knee Plank, Pallof Press, Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Avaliar postura durante o tempo; o cronômetro já existe em `guia.js` |
 | 5. Só guiados, sem nota | Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles, Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing | Nada: já funcionam no treino guiado. A câmera não mede bem rotação nem coluna |
 

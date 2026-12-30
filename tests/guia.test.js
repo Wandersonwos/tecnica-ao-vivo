@@ -8,7 +8,7 @@ import { defaultLimits } from '../js/settings.js';
 import { series, landmarks, ASPECT, STAND } from './skeleton.js';
 
 const DATA = {
-  v: 1, p: 'Teste', x: ['Barbell Squat', 'Barbell Bench Press', 'Chest Stretch', 'Bodyweight  Squat'],
+  v: 1, p: 'Teste', x: ['Barbell Squat', 'Standing Horizontal Woodchops', 'Chest Stretch', 'Bodyweight  Squat'],
   w: [['Treino X', [[0, 0, [[1, 'r', 2, 10], [1, 'r', 3, 20]]], [1, 0, [[1, 'r', 8, 5]]], [2, 1, [[1, 's', 30, 10]]], [3, 0, [[1, 's', 15, 0]]]]]],
   d: [['2030-01-05', 0], ['2030-01-02', 0]],
 };
@@ -77,7 +77,7 @@ test('treino inteiro sem tocar no celular', () => {
   r = squat(g, r.t, 2);                                    // só 2 de 3: encerra por ficar parado
   assert.equal(g.phase, 'camera');
   r = wait(g, r.t, 20.5); assert.ok(r.types.includes('serie')); assert.equal(g.results[1].reps.length, 2);
-  r = wait(g, r.t, 4.5); assert.equal(g.step.machine, 'Barbell Bench Press'); assert.equal(g.phase, 'espera');
+  r = wait(g, r.t, 4.5); assert.equal(g.step.machine, 'Standing Horizontal Woodchops'); assert.equal(g.phase, 'espera');
   r = wait(g, r.t, 60); assert.equal(g.phase, 'espera');   // sem câmera e por repetições: espera o sinal
   r = wait(g, r.t, 2, arm()); assert.equal(g.phase, 'descanso');
   r = wait(g, r.t, 5 + 4 + 6 + 1); assert.equal(g.phase, 'tempo'); assert.equal(g.step.side, 1);

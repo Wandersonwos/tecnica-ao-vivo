@@ -7,6 +7,7 @@ const PREPARE_S = 6;     // exercícios por tempo sem avaliação: folga para se
 const BLIND_START_S = 20; // por tempo, com avaliação: se não vir a pessoa, o relógio começa assim mesmo
 const IDLE_S = 20;       // parado depois de já ter repetições: a série acabou
 const OVERHEAD_HOLD_S = 4; // de lado, erguer a carga com o outro braço escondido parece o sinal
+const RESTING_HOLD_S = 10; // braços no alto entre as repetições (supino, puxadas): pode demorar mais
 const HOLD_S = 1.5;      // braço levantado
 
 /** Um braço esticado para cima, com o outro embaixo, por um instante: "terminei, próximo". */
@@ -56,7 +57,7 @@ export class Guide {
     const events = [];
     if (this.phase === 'fim') return events;
     if (this.phase === 'inicio') { this.#enter(t, events); return events; }
-    const signal = this.arm.push(t, landmarks, aspect, this.session?.exercise?.overhead ? OVERHEAD_HOLD_S : HOLD_S);
+    const signal = this.arm.push(t, landmarks, aspect, { carga: OVERHEAD_HOLD_S, descanso: RESTING_HOLD_S }[this.session?.exercise?.overhead] ?? HOLD_S);
 
     if (this.phase === 'descanso') {
       if (t >= this.endsAt || signal) { this.index++; this.#enter(t, events); }

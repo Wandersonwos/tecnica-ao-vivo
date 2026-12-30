@@ -13,7 +13,7 @@ export default {
   // Com os braços erguidos o modelo desloca o ombro e o braço parece até 30% mais curto que embaixo.
   stretch: { arm: 0.15 },
   startPose: (m) => m.shoulderFlexion > 65 && m.elbowFlexion < 60 && m.trunk > -10 && m.trunk < 80,
-  overhead: true, // começa com os braços erguidos
+  overhead: 'descanso', // começa com os braços erguidos
   startReason: 'posicaoInicial',
 
   signal: (m) => -m.shoulderFlexion,

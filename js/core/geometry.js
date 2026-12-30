@@ -33,6 +33,9 @@ export function sidePoints(landmarks, side, aspect) {
 /** +1 se a pessoa olha para a direita da imagem, -1 para a esquerda. */
 export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
 
+/** Ajoelhado, os pés apontam para trás: quem diz a frente é o joelho. */
+export const facingKneeling = (p) => (p.knee.x >= p.ankle.x ? 1 : -1);
+
 /**
  * Ângulos em graus:
  *  kneeFlexion / hipFlexion: 0 = articulação estendida
@@ -43,7 +46,7 @@ export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
  *  elbowFlexion: 0 = braço esticado
  *  shoulderFlexion: braço em relação ao tronco; 0 = ao lado do corpo, + = para a frente, - = para trás
  *  hipBend: como hipFlexion, mas com sinal; negativo = quadril além da linha ombro–joelho
- * reach / lift: mão à frente / acima do ombro, em % do comprimento da coxa
+ * reach / lift: mão à frente / acima do ombro, em % do comprimento da coxa; elbowLift: cotovelo acima do ombro
  * ankleY: altura do tornozelo na imagem (cresce para baixo), na mesma unidade dos pontos
  */
 export function measure(p, dir) {
@@ -60,6 +63,7 @@ export function measure(p, dir) {
     hipBend: hipBend(p, dir),
     reach: thighLen ? (100 * (p.wrist.x - p.shoulder.x) * dir) / thighLen : null,
     lift: thighLen ? (100 * (p.shoulder.y - p.wrist.y)) / thighLen : null,
+    elbowLift: thighLen ? (100 * (p.shoulder.y - p.elbow.y)) / thighLen : null,
     ankleY: p.ankle.y,
   };
 }

@@ -3,15 +3,15 @@
 # uso: python3 ferramentas/manequim.py squat|rdl saida.webm "[(joelho,canela,tronco), ...]" [previa.png]
 # braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
 # livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
-# Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X (metros) enquadram.
+# Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X, MANEQUIM_Y (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
 import math,os,sys,subprocess
 from PIL import Image,ImageDraw,ImageFilter
-W,H=720,960;S=2;PX=float(os.environ.get('MANEQUIM_ESCALA',330));OX=float(os.environ.get('MANEQUIM_X',0))
+W,H=720,960;S=2;PX=float(os.environ.get('MANEQUIM_ESCALA',330));OX,OY=(float(os.environ.get(k,0)) for k in ('MANEQUIM_X','MANEQUIM_Y'))
 R=math.pi/180;L=1.8;SH,TH,TR=.246*L,.245*L,.288*L
 def frame(knee,tibia,trunk,ex,bg,arm=None):
     im=bg.copy();d=ImageDraw.Draw(im)
-    P=lambda x,y:((W*.5+(x+OX)*PX+(-30))*S,(H*.93-y*PX)*S)
+    P=lambda x,y:((W*.5+(x+OX)*PX+(-30))*S,(H*.93-(y+OY)*PX)*S)
     def limb(a,b,ra,rb,c):
         (x1,y1),(x2,y2)=P(*a),P(*b);n=40
         for i in range(n+1):
@@ -38,7 +38,8 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     else:
         bar=(Sx[0]-n[0]*.07,Sx[1]-n[1]*.07+.03);hand=(bar[0]+.02,bar[1]);el=(Sx[0]-.10,Sx[1]-.24)
     # pe
-    limb((A[0]-.035,.045),(A[0]+.17,.03),.045,.028,(230,230,235))
+    if tibia>70: limb((A[0]+.02,.07),(A[0]-.17,.03),.045,.028,(230,230,235)) # ajoelhado: pé para trás
+    else: limb((A[0]-.035,.045),(A[0]+.17,.03),.045,.028,(230,230,235))
     limb(K,A,.058,.038,skin)
     # tronco
     limb((Hh[0],Hh[1]),(Sx[0]-u[0]*.06,Sx[1]-u[1]*.06),.11,.125,shirt)

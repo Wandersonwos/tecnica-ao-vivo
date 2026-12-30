@@ -118,6 +118,32 @@ laboratórios usa a bacia, e os dois não são equivalentes.
 
 No manequim, o modelo real errou até cerca de 10° com a pessoa sentada ou deitada.
 
+## Supinos com barra: reto, inclinado e pegada fechada
+
+Não encontrei ângulos de cotovelo medidos, nem limite para o quadril sair do banco. A barra não sobe na vertical: num estudo
+ela andou cerca de 14 cm na horizontal (conta minha a partir das médias) [35], por isso o app não avalia a trajetória.
+
+| Limite | Padrão | Base |
+|---|---|---|
+| Cotovelo embaixo | até 10% da coxa acima do ombro | **Fonte:** barra no peito [35] ou logo acima [36][37]. **Escolha:** medir pelo cotovelo, e o número. |
+| Balanço do tronco | 12° | **Escolha.** Quadril e costas no banco. |
+| Descida | 0,5 s no trecho principal | **Fonte:** controlar a descida [37]; protocolo de 2 s [36]. **Escolha:** 0,5 s, cerca de 1 s da descida inteira. |
+| Encosto do inclinado | não avaliado; a tela sugere 30 a 45° | **Fonte:** peitoral superior mais ativo a 30°; a 45 e 60° domina o ombro [36]. A NASM usa 45° [37]. |
+
+As fontes divergem sobre travar os cotovelos em cima: extensão completa [36] ou sem travar [37]. O app não avalia isso, porque
+no manequim deitado o modelo real leu 39 a 51° onde havia 8°. Com o braço erguido ele também mostra a altura do cotovelo
+cerca de um terço menor que a real, e os limiares levam isso em conta.
+
+## Puxadas altas: ajoelhado e sentado
+
+| Limite | Padrão | Base |
+|---|---|---|
+| Inclinação para trás | até 30° | **Fonte:** ACE, puxada sentada [38]. Ajoelhado é extrapolação minha. |
+| Balanço do tronco | 15° | **Fonte:** não inclinar mais durante a puxada, sem número [38]. **Escolha:** 15°. |
+| Mão embaixo | até 20% da coxa acima do ombro | **Fonte:** de logo abaixo do queixo [39] até o alto do peito [38][40]. **Escolha:** o número. |
+| Cotovelo em cima | até 30° | **Fonte:** voltar até esticar os braços [38]. **Escolha:** a folga. |
+| Volta | 0,7 s no trecho principal | **Fonte:** protocolo de 2 s [41]. **Escolha:** o número. |
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -165,5 +191,12 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 32. Kim, 2023, ponte com três ângulos de joelho. [JSSM](https://www.jssm.org/jssm-22-431.xml-Fulltext) (lido por resumo)
 33. Merrithew, *Shoulder Bridge Prep*, 2014. [Artigo](https://www.merrithew.com/blog/post/2014-11-20/matwork-shoulder-bridge-prep-exercise) (orientação de treino, lida por resumo)
 34. ACE, *Glute Bridge*. [Biblioteca de exercícios](https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/49/glute-bridge) (lida por resumo)
+35. Estudo da largura da pegada no supino, 2020, 14 homens treinados. [Frontiers](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2020.637066/full) (lido por resumo, sem as figuras)
+36. Rodríguez-Ridao D et al., 2020, cinco inclinações do banco, 30 adultos. [IJERPH](https://www.mdpi.com/1660-4601/17/19/7339) (lido por resumo)
+37. NASM, *Incline Barbell Bench Press*. [Biblioteca de exercícios](https://www.nasm.org/resource-center/exercise-library/incline-barbell-bench-press) (orientação de treino, lida por resumo)
+38. ACE, *Seated Lat Pulldown*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/) (lida por resumo)
+39. PureGym, *Kneeling Lat Pulldown*. [Página](https://www.puregym.com/exercises/back/lat-exercises/kneeling-lat-pulldown/) (academia comercial, lida por resumo)
+40. NASM, *Biomechanics of the Lat Pulldown*. [Artigo](https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grips-and-form) (lido em partes, por resumo)
+41. *EMG Analysis of Back Muscle Activation During Lat Pulldown*, 2025, 40 homens treinados. [MDPI](https://www.mdpi.com/2411-5142/10/3/345) (lido em partes, por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

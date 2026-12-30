@@ -15,7 +15,7 @@ export default {
   points: pushPoints,
   rigid: ['thigh'],
   pullsUp: true,
-  overhead: true,
+  overhead: 'carga',
   startPose: (m) => m.kneeFlexion < 25 && Math.abs(m.trunk) < 25 && m.lift > -50 && m.lift < 50,
   startReason: 'posicaoInicial',
 

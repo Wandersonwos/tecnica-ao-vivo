@@ -36,7 +36,7 @@ export class Session {
     const q = assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split, required: this.exercise.points, rigid: this.exercise.rigid, stretch: this.exercise.stretch });
     let m = null;
     if (q.points) {
-      m = measure(q.points, this.base?.dir ?? facing(q.points));
+      m = measure(q.points, this.base?.dir ?? this.#facing(q.points));
       const feet = Math.min(q.points.heel.v, q.points.toe.v) >= this.options.minVisibility;
       m.heelRise = feet && Number.isFinite(this.base?.foot) ? m.foot - this.base.foot : null;
       if (!feet) m.foot = null;
@@ -56,15 +56,17 @@ export class Session {
       if (q.ok) this.frame = { ...this.frame, ok: false, reason: this.exercise.startReason ?? 'fiqueEmPe' };
       return;
     }
-    this.window.push({ t, m, len: q.len, hip: q.points.hip, wrist: q.points.wrist, dir: facing(q.points), side: this.side });
+    this.window.push({ t, m, len: q.len, hip: q.points.hip, wrist: q.points.wrist, elbow: q.points.elbow, dir: this.#facing(q.points), side: this.side });
     const span = (name) => Math.max(...['x', 'y'].map((k) => {
       const v = this.window.map((w) => w[name][k]);
       return Math.max(...v) - Math.min(...v);
     }));
     // Se o exercício mede o braço, a mão também tem de estar parada.
-    const travel = Math.max(span('hip'), this.exercise.points?.includes('elbow') ? span('wrist') : 0);
+    // O modelo treme mais no braço (sobretudo deitado), por isso ele tem mais folga: 25% do tronco, contra 15%.
+    const arm = ['wrist', 'elbow'].filter((n) => this.exercise.points?.includes(n)).map(span);
+    const travel = Math.max(span('hip'), ...arm.map((v) => v * 0.6));
     const last = this.window[0];
-    if (travel > 0.15 * q.len.trunk || last.side !== this.side || last.dir !== facing(q.points)) {
+    if (travel > 0.15 * q.len.trunk || last.side !== this.side || last.dir !== this.#facing(q.points)) {
       this.window = [];
       return;
     }
@@ -92,6 +94,8 @@ export class Session {
     }
     if (rep?.topIncomplete) this.reached = false;
   }
+
+  #facing(points) { return (this.exercise.facing ?? facing)(points); }
 
   /** Um exercício pode recusar movimentos parecidos que não são repetição, como pegar a carga no chão. */
   #counts(rep) { return this.exercise.counts?.(rep) ?? true; }

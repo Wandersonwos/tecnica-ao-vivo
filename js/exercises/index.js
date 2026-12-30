@@ -15,5 +15,13 @@ import desenvolvimento from './desenvolvimento-sentado.js';
 import thruster from './thruster.js';
 import elevacao from './elevacao-pelvica-banco.js';
 import ponte from './ponte.js';
+import supinoReto from './supino-reto.js';
+import supinoInclinado from './supino-inclinado.js';
+import supinoFechado from './supino-fechado.js';
+import puxadaAjoelhado from './puxada-alta-ajoelhado.js';
+import puxadaSentado from './puxada-alta-sentado.js';
 
-export const exercises = [agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte];
+export const exercises = [
+  agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte,
+  supinoReto, supinoInclinado, supinoFechado, puxadaAjoelhado, puxadaSentado,
+];
