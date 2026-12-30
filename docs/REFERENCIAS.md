@@ -144,6 +144,27 @@ cerca de um terço menor que a real, e os limiares levam isso em conta.
 | Cotovelo em cima | até 30° | **Fonte:** voltar até esticar os braços [38]. **Escolha:** a folga. |
 | Volta | 0,7 s no trecho principal | **Fonte:** protocolo de 2 s [41]. **Escolha:** o número. |
 
+## Crucifixo inverso, face pull e abdominal na corda
+
+Só encontrei orientação de treino, sem ângulos medidos. Os números abaixo são escolha do app.
+
+| Exercício e limite | Padrão | Base |
+|---|---|---|
+| Crucifixo: inclinação mínima do tronco | 45° da vertical | **Fonte:** quase paralelo ao chão [42]; 45° ainda é pouco, dito para a remada de deltoide posterior [43]. **Escolha:** só apontar abaixo de 45°. |
+| Crucifixo: mão em cima | até 45% da coxa abaixo do ombro | **Fonte:** cotovelos na altura dos ombros [42]. **Escolha:** medir pela mão, e o número. |
+| Face pull: mão à frente do ombro no fim | até 45% da coxa | **Fonte:** corda perto do rosto [44], mãos diante dos ombros [45]. **Escolha:** o número. |
+| Face pull: altura da mão e do cotovelo | mão no ombro ou acima; cotovelo até 30% abaixo | **Fonte:** puxar para a testa [45], cotovelos altos [46]. **Escolha:** os números. |
+| Balanço do tronco (os dois) | 15° | **Fonte:** tronco parado [42][44], sem número. **Escolha:** 15°. |
+| Abdominal: inclinação do tronco embaixo | 55° da vertical | **Fonte:** cotovelos até perto das coxas [47][48], sem ângulo. **Escolha:** 55°. |
+| Abdominal: recuo do quadril | 15° na coxa | **Fonte:** quadril parado, sem ir para os calcanhares [47][48]. **Escolha:** 15°. |
+| Volta | 0,7 s no trecho principal | **Fonte:** volta lenta, 2 a 4 s no abdominal [47][48]; sem número nos outros. **Escolha:** o número. |
+
+As fontes discordam sobre a altura da polia no face pull: na cabeça ou acima [45][46], ou no peito (Physitrack, só o trecho da busca).
+O app não avalia se o abdominal enrola a coluna ou só dobra o quadril, porque o modelo não dá pontos da coluna.
+
+**Elevação lateral:** não entrou. De lado, com o braço apontado para a câmera, o modelo real pôs a mão do manequim embaixo quando
+ela estava na altura do ombro. Precisa da vista de frente.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -198,5 +219,12 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 39. PureGym, *Kneeling Lat Pulldown*. [Página](https://www.puregym.com/exercises/back/lat-exercises/kneeling-lat-pulldown/) (academia comercial, lida por resumo)
 40. NASM, *Biomechanics of the Lat Pulldown*. [Artigo](https://www.nasm.org/resource-center/blog/training/the-biomechanics-of-the-lat-pulldown-muscles-grips-and-form) (lido em partes, por resumo)
 41. *EMG Analysis of Back Muscle Activation During Lat Pulldown*, 2025, 40 homens treinados. [MDPI](https://www.mdpi.com/2411-5142/10/3/345) (lido em partes, por resumo)
+42. Healthline, *Rear Lateral Raises*, 2020. [Artigo](https://www.healthline.com/health/rear-lateral-raises) (orientação de treino, lida por resumo)
+43. ExRx, *Dumbbell Rear Delt Row*. [Página](https://exrx.net/WeightExercises/DeltoidPosterior/DBRearDeltRow) (só o trecho da busca)
+44. NSCA, *Face Pull (Machine)*. [Página](https://www.nsca.com/education/articles/kinetic-select/face-pull-machine) (só o trecho da busca)
+45. Healthline, *Face Pulls*, 2019. [Artigo](https://www.healthline.com/health/face-pulls) (orientação de treino, lida por resumo)
+46. UNMC, *Cable Face Pulls*. [Transcrição](https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt) (lida por resumo)
+47. Breaking Muscle, *Cable Crunch*, 2022. [Artigo](https://breakingmuscle.com/cable-crunch/) (orientação de treino, lida por resumo)
+48. REP Fitness, *Cable Crunches*, 2026. [Artigo](https://repfitness.com/blogs/training/cable-crunches) (loja de equipamento, lida por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

@@ -20,8 +20,12 @@ import supinoInclinado from './supino-inclinado.js';
 import supinoFechado from './supino-fechado.js';
 import puxadaAjoelhado from './puxada-alta-ajoelhado.js';
 import puxadaSentado from './puxada-alta-sentado.js';
+import crucifixo from './crucifixo-inverso.js';
+import facePull from './face-pull.js';
+import abdominal from './abdominal-corda.js';
 
 export const exercises = [
   agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte,
   supinoReto, supinoInclinado, supinoFechado, puxadaAjoelhado, puxadaSentado,
+  crucifixo, facePull, abdominal,
 ];

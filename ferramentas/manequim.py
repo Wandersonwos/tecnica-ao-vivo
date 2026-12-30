@@ -3,6 +3,7 @@
 # uso: python3 ferramentas/manequim.py squat|rdl saida.webm "[(joelho,canela,tronco), ...]" [previa.png]
 # braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
 # livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
+# Mais dois ângulos opcionais, (…,abertura do braço, abertura do antebraço), apontam-nos para a câmera: 90 = só para ela.
 # Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X, MANEQUIM_Y (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
 import math,os,sys,subprocess
@@ -31,7 +32,7 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     if arm:
         # ombro: 0 = junto ao tronco, + = à frente; cotovelo: 0 = esticado
         w=lambda a:(-u[0]*math.cos(a*R)+n[0]*math.sin(a*R),-u[1]*math.cos(a*R)+n[1]*math.sin(a*R))
-        v=w(arm[0]);el=(Sx[0]+.186*L*v[0],Sx[1]+.186*L*v[1]);v=w(arm[0]+arm[1]);hand=(el[0]+.155*L*v[0],el[1]+.155*L*v[1])
+        v=w(arm[0]);c=[math.cos(a*R) for a in (*arm[2:],0,0)[:2]];el=(Sx[0]+.186*L*c[0]*v[0],Sx[1]+.186*L*c[0]*v[1]);v=w(arm[0]+arm[1]);hand=(el[0]+.155*L*c[1]*v[0],el[1]+.155*L*c[1]*v[1])
     elif ex=='rdl':
         hand=(Sx[0]+.0,Sx[1]-.62)
         el=(Sx[0]-.02,Sx[1]-.32)

@@ -4,7 +4,7 @@ App web (PWA) que conta repetições e avalia a execução pela câmera, ao vivo
 Exercícios avaliados, todos filmados de lado: agachamento com barra atrás, sem carga, goblet, na caixa e com passada,
 levantamento terra romeno, remada curvada, rosca direta, tríceps na corda, puxada com braços estendidos,
 supino em pé, desenvolvimento sentado, thruster, elevação de quadril no banco e no chão, supino reto, inclinado e
-de pegada fechada, puxada alta ajoelhado e sentado. Os outros entram no treino do dia sem avaliação.
+de pegada fechada, puxada alta ajoelhado e sentado, crucifixo inverso, face pull e abdominal na corda. Os outros entram no treino do dia sem avaliação.
 
 ## Publicar no GitHub Pages
 
@@ -54,7 +54,7 @@ considera boa, use *Analisar um vídeo do celular* e compare os ângulos com os 
 
 ## O que já foi testado, e o que falta
 
-- 114 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
+- 128 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
 - Modelo real sobre um manequim desenhado com ângulos conhecidos, nos dois exercícios: erros de até uns 5°.
 - Modelo real em 10 clipes de agachamento sem carga de pessoas (conjunto UCF101, 240p, não incluídos aqui).
   Nos sete de lado: dois bem avaliados, três contados mas marcados "não avaliada" e dois em que o modelo se perdeu

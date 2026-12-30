@@ -34,6 +34,9 @@ e `overhead` é obrigatório se os braços ficam no alto (`'carga'` no fim do mo
 Supinos: `js/core/supino.js`, contados por `elbowLift`, porque deitado o punho aparece mal. Puxadas altas: `js/core/puxada-alta.js`.
 Ajoelhado, use `facing: facingKneeling`. Os testes sintéticos não mostram os desvios do modelo: passe sempre o manequim.
 
+Braço que abre para a câmera: meça a altura da mão (`lift`), não o ângulo. Só serve se o manequim confirmar: na elevação lateral falhou.
+Se os braços ficam esticados no alto em algum momento, use `overhead`, senão o app entende "terminei".
+
 Para testar com o modelo real, gere poses livres com `ferramentas/manequim.py seq`. Um navegador em segundo plano entrega
 cerca de 1 imagem por segundo: passe o vídeo quadro a quadro.
 

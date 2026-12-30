@@ -15,7 +15,7 @@ import { initDay, renderDay, pendingSteps, markDone, amount, sideText } from './
 const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('desenho');
 const VERDICT = { boa: 'Boa', atencao: 'No limite', corrigir: 'Corrigir', naoAvaliada: 'Não avaliada' };
-const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando' };
+const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando', puxada: 'Puxando' };
 /** Remada e rosca começam subindo; ao empurrar para a frente, é ida e volta. */
 const phaseWords = (ex) => ex.words ?? (ex.pullsUp ? ['subida', 'descida'] : ['descida', 'subida']);
 const phaseText = (p) => {
