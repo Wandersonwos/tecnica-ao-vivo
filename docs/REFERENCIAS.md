@@ -232,6 +232,16 @@ Não achei tempo nem ritmo recomendados.
 De costas para a polia, corda junto à cabeça, quadril parado, movimento lento [61]. Não achei amplitude medida.
 O app pede 30° a mais que no início, por escolha própria.
 
+## Pallof press e cachorro olhando para baixo
+
+Não achei ângulos medidos para servir de limite em nenhum dos dois. Todos os números são escolhas do app.
+
+- **Pallof press:** num estudo com a posição mantida, mãos na altura dos ombros e cotovelos estendidos, com coluna e quadril neutros [62].
+  Orientação de treino: cabo na altura do peito, pausa de 1 s, volta lenta; o erro é girar para o lado do cabo [63], e isso a câmera não vê.
+- **Cachorro:** braços esticados, cabeça entre os braços; joelhos dobrados são aceitos como versão mais fácil [64]. Por isso o app não os corrige.
+  Não achei fonte para a versão que alterna os calcanhares.
+- **Alongamento de quadríceps em pé:** ficou sem avaliação. No teste com manequim o modelo leu a perna dobrada como esticada.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -306,5 +316,8 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 59. ACE, *Side Plank – modified*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/100/side-plank-modified) (orientação de treino, lida por resumo)
 60. Worst e Henderson, teste de ponte com uma perna, 2026. [IJSPT](https://ijspt.scholasticahq.com/article/154592) (lido por resumo)
 61. Bodybuilding.com, *Cable Seated Crunch*. [Página](https://bodybuilding.com/exercises/cable-seated-crunch) (só o trecho da busca)
+62. *Effect of Body Position and Support Surface… Pallof Press*, 2025, 12 pessoas. [MDPI](https://www.mdpi.com/1648-9144/61/2/312) (lido por resumo)
+63. Gymshark, *How to do a Pallof press*. [Artigo](https://www.gymshark.com/blog/article/how-to-do-a-palloff-press) (blog comercial, lido por resumo)
+64. Hinge Health, *Downward dog*. [Artigo](https://www.hingehealth.com/fr/fr/resources/articles/downward-dog/) (orientação, lida por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

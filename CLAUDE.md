@@ -28,7 +28,7 @@ Para mudar a versão do MediaPipe: altere a Action, o `SHA256SUMS` e o nome do c
 
 ## Estado
 
-Prontos: os 34 módulos de `js/exercises/index.js` (partes 1a, 1b e 2 completas, as duas pranchas da parte 4, e a parte 3 menos o Mat Single-Leg Circle: os supinos, o desenvolvimento sentado, as elevações de quadril, os abdominais na corda, o desenvolvimento alternado, o dead bug, o bird dog, os toques de ponta de pé, a ponte com extensão de perna, a elevação lateral da perna e a concha).
+Prontos: os 36 módulos de `js/exercises/index.js` (partes 1a, 1b e 2 completas, da parte 4 as duas pranchas, o Pallof press e o cachorro, e a parte 3 menos o Mat Single-Leg Circle: os supinos, o desenvolvimento sentado, as elevações de quadril, os abdominais na corda, o desenvolvimento alternado, o dead bug, o bird dog, os toques de ponta de pé, a ponte com extensão de perna, a elevação lateral da perna e a concha).
 
 Treino do dia:
 
@@ -38,18 +38,21 @@ Treino do dia:
 - Atualizar treinos, quando o usuário pedir: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis (o conteúdo muda mesmo com o nome igual),
   atualizar `privado/treinos.json` (sem cargas), rodar `node ferramentas/gerar-treinos.mjs` e publicar. Não apagar `privado/codigo.txt` nem `dados/treinos.json`: o sal e o código têm de continuar os mesmos.
 - Falta o usuário confirmar no celular: o sinal do braço, os tempos de aviso e preparo no início de `guia.js`, se o
-  relógio acompanha o da máquina, se a máquina conta por lado ou por par (`perCount`) e os trinta e dois exercícios novos.
+  relógio acompanha o da máquina, se a máquina conta por lado ou por par (`perCount`) e os trinta e quatro exercícios novos.
 
-## Próximo passo: mais exercícios
+## Próximo passo
 
-Os nomes foram confirmados no MCP. Acrescente em partes, para o usuário testar cada uma no celular: pesquisar, criar o
-módulo, testar, registrar as referências. A classificação é uma previsão, ainda sem pesquisa.
+O mapeamento chegou ao fim do que a câmera mede com confiança. Antes de acrescentar mais, o usuário precisa testar no celular.
+Para um exercício novo: pesquisar, criar o módulo, testar com o manequim, registrar as referências.
 
-| Parte | Exercícios (nome na máquina) | O que falta no núcleo |
-|---|---|---|
-| 3. Banco e chão | Mat Single-Leg Circle: talvez só guiado, porque o círculo sai do plano da imagem | Uma perna de cada vez: `js/core/pernas.js`. Deitado de lado: `js/core/deitado.js` |
-| 4. Parados | Pallof Press (o erro principal é girar, a câmera não mede), Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Usar `js/core/postura.js` |
-| 5. Só guiados, sem nota | Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles, Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing | Nada: já funcionam no treino guiado. A câmera não mede bem rotação nem coluna |
+Ficam só guiados, sem nota (já funcionam no treino guiado):
+
+- **Medido e reprovado:** Standing Quad Stretch. Com a canela dobrada atrás da coxa, o modelo inventa uma perna esticada (completo e leve).
+- **Falta saber a variante que a máquina mostra** (perguntar ao usuário): Hamstring, Hip Flexor, Glutes, Lat, Chest, Shoulder, Triceps e Spinal Stretch.
+  Cuidado: por tempo, se a posição inicial não bater, o relógio só começa depois de `BLIND_START_S`. Avaliar no palpite piora o treino guiado.
+- **Rotação, coluna ou fora do plano da imagem:** Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles,
+  Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid,
+  Mat Single-Leg Circle, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing.
 
 Também previsto, depois do mapeamento do corpo: vozes gravadas no lugar da voz do aparelho. O usuário gera os áudios num
 site a partir de uma lista de frases (já fez isso em outro projeto); falta listar as falas fixas, os números e os nomes de `nomes.js`.

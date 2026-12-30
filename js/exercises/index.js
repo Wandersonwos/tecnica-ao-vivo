@@ -34,6 +34,8 @@ import concha from './concha.js';
 import pranchaLateral from './prancha-lateral.js';
 import pontePerna from './ponte-perna.js';
 import abdominalSentado from './abdominal-sentado.js';
+import pallof from './pallof.js';
+import cachorro from './cachorro.js';
 
 export const exercises = [
   agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte,
@@ -41,4 +43,5 @@ export const exercises = [
   crucifixo, facePull, abdominal, prancha, lateral,
   deadBug, toques, birdDog, alternado,
   pontePerna, pernaLado, concha, pranchaLateral, abdominalSentado,
+  pallof, cachorro,
 ];

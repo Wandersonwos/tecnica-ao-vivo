@@ -23,6 +23,7 @@ export const REASONS = {
   naoFrontal: { screen: 'Fique de frente para a câmera', voice: 'Fique de frente para o celular.' },
   foraDoPlano: { screen: 'Abra os braços para os lados, não para a frente', voice: 'Abra os braços para os lados, não para a frente.' },
   posicaoPrancha: { screen: 'Fique na prancha, corpo reto e parado', voice: 'Fique na prancha, com o corpo reto, para começar.' },
+  posicaoCachorro: { screen: 'Mãos e pés no chão, quadril no alto', voice: 'Mãos e pés no chão, com o quadril no alto, para começar.' },
   passada: { screen: 'Ponha um pé bem à frente do outro', voice: 'Ponha um pé bem à frente do outro.' },
   lento: { screen: 'Celular lento: poucas imagens por segundo', voice: 'O celular está lento. Use o modelo leve.' },
 };
