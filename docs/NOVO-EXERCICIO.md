@@ -40,6 +40,9 @@ Se os braços ficam esticados no alto em algum momento, use `overhead`, senão o
 Parados (`js/core/postura.js`): use `hold: { inPose }` no lugar de `signal`, `reps` e `progress`; os `checks` recebem as medidas do instante.
 `visibility: { ponto: valor }` aceita menos confiança num ponto que o manequim mostrou estar certo.
 De frente (`js/core/frente.js`): `view: 'frente'`, com as medidas `abdL`, `abdR`, `abd`, `uneven` e `lean`. Pernas e mãos podem ficar fora da imagem.
+Com `points` incluindo o punho, há também `hand` e `elbow` do braço mais alto. `rigid` diz o que não pode encurtar.
+Uma perna de cada vez, deitado ou de quatro (`js/core/pernas.js`): espalhe `...legView(90)` ou `...legView(-90)`; as medidas são da perna que se move.
+`perCount: 2` evita encerrar a série na metade se a máquina contar o par. `manequim.py corpo` move cada membro sozinho.
 Unidade `%`: o valor já vem em porcentagem (45 = 45%).
 
 Para testar com o modelo real, gere poses livres com `ferramentas/manequim.py seq`. Um navegador em segundo plano entrega

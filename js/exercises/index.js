@@ -25,9 +25,14 @@ import facePull from './face-pull.js';
 import abdominal from './abdominal-corda.js';
 import prancha from './prancha.js';
 import lateral from './elevacao-lateral.js';
+import deadBug from './dead-bug.js';
+import toques from './toques-ponta.js';
+import birdDog from './bird-dog.js';
+import alternado from './desenvolvimento-alternado.js';
 
 export const exercises = [
   agachamento, terraRomeno, livre, goblet, caixa, passada, remada, rosca, triceps, puxada, supinoEmPe, desenvolvimento, thruster, elevacao, ponte,
   supinoReto, supinoInclinado, supinoFechado, puxadaAjoelhado, puxadaSentado,
   crucifixo, facePull, abdominal, prancha, lateral,
+  deadBug, toques, birdDog, alternado,
 ];

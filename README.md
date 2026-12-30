@@ -56,7 +56,7 @@ considera boa, use *Analisar um vídeo do celular* e compare os ângulos com os 
 
 ## O que já foi testado, e o que falta
 
-- 139 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
+- 157 testes automáticos com esqueleto simulado: contagem, cada defeito, pontos tapados, pessoa de frente, enquadramento.
 - Modelo real sobre um manequim desenhado com ângulos conhecidos, nos dois exercícios: erros de até uns 5°.
 - Modelo real em 10 clipes de agachamento sem carga de pessoas (conjunto UCF101, 240p, não incluídos aqui).
   Nos sete de lado: dois bem avaliados, três contados mas marcados "não avaliada" e dois em que o modelo se perdeu

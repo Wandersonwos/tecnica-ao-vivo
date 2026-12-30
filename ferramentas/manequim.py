@@ -4,6 +4,7 @@
 # braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
 # livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
 # de frente: manequim.py frente saida.webm "[(segundos,(braço esq., braço dir., tronco para o lado)), ...]"; MANEQUIM_ESCALA maior corta pés e mãos
+# dois lados: manequim.py corpo saida.webm "[(segundos,(quadril x, y, 9 direções)), ...]" (ver a função corpo)
 # Mais dois ângulos opcionais, (…,abertura do braço, abertura do antebraço), apontam-nos para a câmera: 90 = só para ela.
 # Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X, MANEQUIM_Y (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
@@ -63,8 +64,8 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     if ex=='rdl' : d.line([b,(b[0]+20,H*.93*S)],fill=(20,20,20),width=5)
     else: d.line([b,(b[0]+20,H*.93*S)],fill=(20,20,20),width=5)
     return im.resize((W,H),Image.LANCZOS)
-def front(left,right,lean,bg):
-    # de frente para a câmera: abertura de cada braço (0 = junto ao corpo, 90 = altura do ombro) e tronco para o lado
+def front(left,right,lean,*fore,bg):
+    # de frente para a câmera: abertura de cada braço (0 = junto ao corpo, 90 = altura do ombro), tronco para o lado e, se quiser, direção de cada antebraço (180 = para cima)
     im=bg.copy();d=ImageDraw.Draw(im)
     P=lambda x,y:((W*.5+(x+OX)*PX)*S,(H*.93-(y+OY)*PX)*S)
     def limb(a,b,ra,rb,c):
@@ -82,18 +83,48 @@ def front(left,right,lean,bg):
     d.ellipse([x-r*.85,y-r*1.2,x+r*.85,y+r*1.2],fill=skin);d.pieslice([x-r*.9,y-r*1.28,x+r*.9,y+r*.7],180,360,fill=(45,30,25));d.ellipse([x-r*.72,y-r*.5,x+r*.72,y+r*1.12],fill=skin)
     for s in (-1,1): d.ellipse([x+s*r*.32-r*.1,y-r*.02,x+s*r*.32+r*.1,y+r*.12],fill=(30,25,25))
     d.polygon([(x,y+r*.1),(x-r*.1,y+r*.42),(x+r*.1,y+r*.42)],fill=(170,125,98));d.line([x-r*.25,y+r*.68,x+r*.25,y+r*.68],fill=(140,70,65),width=8)
-    for s,a,p in ((-1,left,q[0]),(1,right,q[1])):
-        t=(a+4)*R;v=(s*math.sin(t),-math.cos(t));el=(p[0]+.186*L*v[0],p[1]+.186*L*v[1]);t=(a+12)*R;hand=(el[0]+s*.155*L*math.sin(t),el[1]-.155*L*math.cos(t))
+    fore=fore or (left+12,right+12)
+    for s,a,p,g in ((-1,left,q[0],fore[0]),(1,right,q[1],fore[1])):
+        t=(a+4)*R;v=(s*math.sin(t),-math.cos(t));el=(p[0]+.186*L*v[0],p[1]+.186*L*v[1]);t=g*R;hand=(el[0]+s*.155*L*math.sin(t),el[1]-.155*L*math.cos(t))
         limb(p,el,.06,.045,skin);limb(p,(p[0]+(el[0]-p[0])*.45,p[1]+(el[1]-p[1])*.45),.07,.06,(150,42,38));limb(el,hand,.043,.035,skin)
     return im.resize((W,H),Image.LANCZOS)
 bg=Image.new('RGB',(W*S,H*S),(196,190,180));dd=ImageDraw.Draw(bg);dd.rectangle([0,H*.9*S,W*S,H*S],fill=(120,96,74));dd.rectangle([W*.86*S,H*.15*S,W*S,H*.95*S],fill=(40,42,46))
 ease=lambda x:(1-math.cos(math.pi*min(1,max(0,x))))/2
+def corpo(hx,hy,trunk,tn,sn,tf,sf,an,fn,af,ff,bg):
+    # de lado, com cada membro independente: quadril (metros) e direção de cada segmento (0 = direita, 90 = cima),
+    # tronco, coxa e canela de cá, coxa e canela de lá, braço e antebraço de cá, braço e antebraço de lá
+    im=bg.copy();d=ImageDraw.Draw(im)
+    P=lambda x,y:((W*.5+(x+OX)*PX)*S,(H*.93-(y+OY)*PX)*S)
+    go=lambda a,g,l:(a[0]+l*math.cos(g*R),a[1]+l*math.sin(g*R))
+    def limb(a,b,ra,rb,c):
+        (x1,y1),(x2,y2)=P(*a),P(*b)
+        for hl in (0,1):
+            for i in range(41):
+                f=i/40;r=(ra+(rb-ra)*f+.01*math.sin(math.pi*f))*PX*S;x=x1+(x2-x1)*f;y=y1+(y2-y1)*f
+                if hl: r*=.5;y-=r*.6
+                d.ellipse([x-r,y-r,x+r,y+r],fill=tuple(min(255,int(v*1.1)+6) for v in c) if hl else c)
+    skin=(198,150,120);dark=(165,120,94);shirt=(170,50,45);short=(35,40,60)
+    hip=(hx,hy);sh=go(hip,trunk,TR)
+    def leg(t,s,c,k):
+        kn=go(hip,t,TH);an=go(kn,s,SH);limb(kn,an,.058,.038,c);limb(hip,kn,.1,.06,c);limb(hip,go(hip,t,TH*.68),.105,.08,k)
+        side=1 if math.sin((s-t)*R)<=0 else -1
+        limb(an,go(an,s+side*70,.15),.042,.028,(230,230,235) if k==short else (200,200,205))
+    def arm(a,f,c,k):
+        el=go(sh,a,.186*L);limb(el,go(el,f,.155*L),.043,.032,c);limb(sh,el,.06,.045,c);limb(sh,go(sh,a,.08*L),.066,.06,k)
+    arm(af,ff,dark,(130,34,32));leg(tf,sf,dark,(25,29,44))
+    limb(hip,go(hip,trunk,TR-.06),.11,.125,shirt);leg(tn,sn,skin,short)
+    n=go(sh,trunk,.1);q=go(sh,trunk,.25);limb(sh,n,.06,.055,skin);x,y=P(*q);r=.1*PX*S
+    d.ellipse([x-r*1.15,y-r,x+r*1.15,y+r],fill=skin);up=1 if math.cos(trunk*R)<0 else -1 # deitado de costas: rosto para cima; de quatro: para baixo
+    d.pieslice([x-r*1.2,y-r*1.05,x+r*1.2,y+r*1.05],0 if up>0 else 180,180 if up>0 else 360,fill=(45,30,25))
+    d.ellipse([x-r*.2,y-r*.2,x+r*.12,y+r*.15],fill=dark);d.polygon([(x+r*.1,y-up*r*.9),(x-r*.15,y-up*r*.9),(x,y-up*r*1.25)],fill=skin)
+    arm(an,fn,skin,(150,42,38))
+    return im.resize((W,H),Image.LANCZOS)
 ex,out,reps=sys.argv[1],sys.argv[2],eval(sys.argv[3])
-pose=lambda q:front(*q,bg) if ex=='frente' else frame(*q[:3],ex,bg,q[3:] or None)
+pose=lambda q:front(*q,bg=bg) if ex=='frente' else corpo(*q,bg) if ex=='corpo' else frame(*q[:3],ex,bg,q[3:] or None)
 p=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 15 -i - -c:v libvpx -b:v 3M -deadline realtime {out}".split(),stdin=subprocess.PIPE)
 st=(6,3,4)
 if ex=='braco': st,reps=reps[0],reps[1:]
-keys=reps if ex in ('seq','frente') else None
+keys=reps if ex in ('seq','frente','corpo') else None
 if keys: st,reps=keys[0][1],[]
 def emit(f,b):
     q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q[:3],ex,bg,q[3:] or None).tobytes())

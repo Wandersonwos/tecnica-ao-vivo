@@ -17,6 +17,7 @@ export const REASONS = {
   fiqueNaPassada: { screen: 'Fique em cima, na passada, e parado um instante', voice: 'Fique em cima, na passada, parado, para começar.' },
   posicaoInicial: { screen: 'Fique na posição inicial, parado um instante', voice: 'Fique na posição inicial, parado, para começar.' },
   posicaoFrente: { screen: 'Fique de frente, braços ao lado do corpo', voice: 'Fique de frente para o celular, com os braços ao lado do corpo.' },
+  posicaoOmbros: { screen: 'Fique de frente, mãos na altura dos ombros', voice: 'Fique de frente para o celular, com as mãos na altura dos ombros.' },
   naoFrontal: { screen: 'Fique de frente para a câmera', voice: 'Fique de frente para o celular.' },
   foraDoPlano: { screen: 'Abra os braços para os lados, não para a frente', voice: 'Abra os braços para os lados, não para a frente.' },
   posicaoPrancha: { screen: 'Fique na prancha, corpo reto e parado', voice: 'Fique na prancha, com o corpo reto, para começar.' },

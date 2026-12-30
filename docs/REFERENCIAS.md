@@ -189,6 +189,26 @@ O modelo completo dá pouca confiança ao joelho de quem está deitado (0,3 a 0,
 **Pallof press e prancha lateral:** seguem só guiados. No Pallof o erro principal é girar o tronco, que uma câmera não mede bem;
 na prancha lateral falta testar o modelo com a pessoa deitada de lado e de frente para a câmera.
 
+## Uma perna de cada vez, no chão: dead bug, bird dog e toques de ponta de pé
+
+Não achei, em nenhum dos três, medida publicada de ângulo final nem tolerância de movimento da lombar. Os números são escolhas do app.
+
+| Exercício | Da fonte | Escolha do app |
+|---|---|---|
+| Dead bug | Quadris e joelhos a 90°, braço e perna opostos estendem e param perto do chão, devagar, lombar no chão [54] | Perna até 35° do chão, joelho até 35° dobrado |
+| Bird dog | Mãos sob os ombros, joelhos sob os quadris; braço e perna sobem até perto da horizontal, só até onde a lombar aguenta [55] | De 20° abaixo a 12° acima da horizontal, joelho até 25°, tronco até 12° |
+| Toques de ponta | Coxas na vertical, joelhos dobrados, um pé toca o chão por vez [56]. Que o joelho fica a 90° veio só do resumo da busca | Tornozelo até 30% da coxa acima do quadril, joelho muda até 25° |
+
+- **O principal não se vê:** a lombar. O modelo não tem pontos na coluna. O app avisa na tela.
+- Os braços não são avaliados: o de lá fica quase sempre escondido.
+- Volta mínima de 0,4 s no trecho principal: as fontes só pedem movimento lento.
+
+## Desenvolvimento alternado sentado, de frente
+
+Não achei estudo do exercício alternado. Braço parado embaixo é o que o app supõe; uma fonte descreve o contrário, com
+o braço parado no alto [57], e nesse caso a contagem não funciona. A mão desce até perto do queixo [57].
+Extensão (30°), altura embaixo (40% do tronco) e inclinação para o lado (8°) são escolhas do app.
+
 ## Margem de erro da câmera
 
 Estudos do MediaPipe relatam erros de cerca de 7° no joelho [5] e de 5 a 11° em quadril, joelho e tronco [6].
@@ -255,5 +275,9 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 51. Artigo sobre testes de prancha, *BMC Sports Sci Med Rehabil*, 2023. [PMC10103397](https://pmc.ncbi.nlm.nih.gov/articles/PMC10103397) (só o trecho da busca)
 52. *Fitness Done Right*, 2019. [arXiv](https://arxiv.org/pdf/1911.07935) (lido em partes)
 53. ACE, *Front Plank*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank) (só o trecho da busca)
+54. NASM, *Dead Bug*. [Biblioteca de exercícios](https://www.nasm.org/resource-center/exercise-library/dead-bug) (orientação de treino, lida por resumo)
+55. ACE, *Bird Dog*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/) (orientação de treino, lida por resumo)
+56. Healthline, *Toe Taps*, 2019. [Artigo](https://www.healthline.com/health/toe-taps) (orientação de treino, lida por resumo)
+57. Sweat, *Alternating Shoulder Press*, em pé. [Página](https://sweat.com/exercises/alternating-shoulder-press.md) (orientação de treino, lida por resumo)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

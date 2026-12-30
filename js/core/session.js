@@ -6,6 +6,7 @@ import { RepDetector } from './rep.js';
 import { evaluateRep } from './checks.js';
 import { HoldMonitor } from './postura.js';
 import { assessFront, measureFront } from './frente.js';
+import { assessLegs, measureLegs } from './pernas.js';
 
 const CALIBRATION_S = 0.6;   // tempo parado na posição inicial
 const CALIBRATION_GAP_S = 0.3;
@@ -35,11 +36,14 @@ export class Session {
   /** landmarks: 33 pontos normalizados ou null. t em segundos. */
   push(t, landmarks, aspect) {
     const events = [];
-    const front = this.exercise.view === 'frente';
+    const front = this.exercise.view === 'frente', legs = this.exercise.view === 'pernas';
     if (landmarks && !this.base && !front) this.side = pickSide(landmarks, { split: this.exercise.split, aspect, points: this.exercise.points });
-    const q = front ? assessFront(landmarks, { ...this.options, aspect, base: this.base }) : assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split, required: this.exercise.points, rigid: this.exercise.rigid, stretch: this.exercise.stretch, visibility: this.exercise.visibility });
+    const q = front ? assessFront(landmarks, { ...this.options, aspect, base: this.base, points: this.exercise.points, rigid: this.exercise.rigid })
+      : legs ? assessLegs(landmarks, { ...this.options, aspect, base: this.base, side: this.side, rest: this.exercise.legRest })
+      : assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split, required: this.exercise.points, rigid: this.exercise.rigid, stretch: this.exercise.stretch, visibility: this.exercise.visibility });
     let m = null;
     if (q.points && front) m = measureFront(q.points, q.other);
+    else if (q.points && legs) m = measureLegs(q.points, q.far, this.base?.dir ?? this.#facing(q.points), this.exercise.legRest);
     else if (q.points) {
       m = measure(q.points, this.base?.dir ?? this.#facing(q.points));
       const feet = Math.min(q.points.heel.v, q.points.toe.v) >= this.options.minVisibility;
@@ -47,7 +51,7 @@ export class Session {
       if (!feet) m.foot = null;
       if (q.points.wrist.v < this.options.minVisibility) Object.assign(m, { elbowFlexion: null, reach: null, lift: null });
     }
-    this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, other: q.other ?? null, m };
+    this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, other: q.other ?? null, far: q.far ?? null, m };
 
     if (this.state === 'calibrando') this.#calibrate(t, q, m, events);
     else this.#track(t, q.ok ? m : null, events);

@@ -114,7 +114,7 @@ export class Guide {
 
   #setDone(t) {
     const n = this.session?.reps.length ?? 0;
-    return n >= this.step.reps || (n > 0 && this.session.phase !== 'descida' && t - this.lastRep > IDLE_S);
+    return n >= this.step.reps * (this.session?.exercise?.perCount ?? 1) || (n > 0 && this.session.phase !== 'descida' && t - this.lastRep > IDLE_S);
   }
 
   #complete(t, events, restFrom = t) {

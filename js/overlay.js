@@ -17,8 +17,11 @@ export function draw(canvas, frame, { minVisibility, mirrored, angles, arm = fal
   const line = (a, b) => { ctx.beginPath(); ctx.moveTo(...at(a)); ctx.lineTo(...at(b)); ctx.stroke(); };
   const o = frame.other; // de frente: os dois braços e o tronco
   if (o) {
-    for (const s of [p, o]) { line(s.shoulder, s.elbow); line(s.shoulder, s.hip); }
+    for (const s of [p, o]) { line(s.shoulder, s.elbow); line(s.shoulder, s.hip); if (s.wrist.v >= minVisibility) line(s.elbow, s.wrist); }
     line(p.shoulder, o.shoulder); line(p.hip, o.hip);
+  } else if (frame.far) { // deitado ou de quatro: as duas pernas
+    line(p.shoulder, p.hip);
+    for (const s of [p, frame.far]) { line(s.hip, s.knee); line(s.knee, s.ankle); }
   } else for (const [a, b] of arm ? [...CHAIN, ...ARM] : CHAIN) line(p[a], p[b]);
   ctx.setLineDash([]);
   const dots = o ? [p, o].flatMap((s) => [s.shoulder, s.elbow, s.hip])
@@ -35,6 +38,7 @@ export function draw(canvas, frame, { minVisibility, mirrored, angles, arm = fal
     ctx.strokeText(text, unit * 3, 0); ctx.fillText(text, unit * 3, 0); ctx.restore();
   };
   const r = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '–');
+  if (frame.far) { label(p.hip, `perna ${r(frame.m.legUp)}`); label(p.knee, `joelho ${r(frame.m.knee)}`); return; }
   if (o) { label(p.elbow, r(frame.m.abdL)); label(o.elbow, r(frame.m.abdR)); return; }
   label(p.shoulder, `tronco ${r(frame.m.trunk)}`);
   label(p.hip, `quadril ${r(frame.m.hipFlexion)}`);
