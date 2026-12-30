@@ -36,6 +36,9 @@ export const facing = (p) => (p.toe.x >= p.heel.x ? 1 : -1);
 /** Ajoelhado, os pés apontam para trás: quem diz a frente é o joelho. */
 export const facingKneeling = (p) => (p.knee.x >= p.ankle.x ? 1 : -1);
 
+/** De barriga para baixo: a frente é para onde fica a cabeça. */
+export const facingProne = (p) => (p.shoulder.x >= p.hip.x ? 1 : -1);
+
 /**
  * Ângulos em graus:
  *  kneeFlexion / hipFlexion: 0 = articulação estendida
@@ -45,6 +48,7 @@ export const facingKneeling = (p) => (p.knee.x >= p.ankle.x ? 1 : -1);
  *  foot:   inclinação do pé; aumenta quando o calcanhar sobe
  *  elbowFlexion: 0 = braço esticado
  *  shoulderFlexion: braço em relação ao tronco; 0 = ao lado do corpo, + = para a frente, - = para trás
+ *  upperArm: braço em relação à vertical; 0 = cotovelo embaixo do ombro, + = cotovelo à frente
  *  hipBend: como hipFlexion, mas com sinal; negativo = quadril além da linha ombro–joelho
  * reach / lift: mão à frente / acima do ombro, em % do comprimento da coxa; elbowLift: cotovelo acima do ombro
  * ankleY: altura do tornozelo na imagem (cresce para baixo), na mesma unidade dos pontos
@@ -60,6 +64,7 @@ export function measure(p, dir) {
     foot: Math.atan2(p.toe.y - p.heel.y, Math.abs(p.toe.x - p.heel.x)) * DEG,
     elbowFlexion: 180 - angleAt(p.shoulder, p.elbow, p.wrist),
     shoulderFlexion: armToTrunk(p, dir),
+    upperArm: Math.atan2((p.elbow.x - p.shoulder.x) * dir, p.elbow.y - p.shoulder.y) * DEG,
     hipBend: hipBend(p, dir),
     reach: thighLen ? (100 * (p.wrist.x - p.shoulder.x) * dir) / thighLen : null,
     lift: thighLen ? (100 * (p.shoulder.y - p.wrist.y)) / thighLen : null,

@@ -6,14 +6,14 @@ PWA sem build que conta repetições e avalia a execução pela câmera. Leia an
 ## Regras do projeto
 
 - **O repositório é público** (o Pages gratuito exige isso). Não grave aqui nomes, altura, peso, cargas,
-  treinos por pessoa, credenciais nem vídeos de pessoas. Perfis e ajustes ficam no `localStorage` do aparelho.
+  treinos por pessoa, credenciais nem vídeos de pessoas. Única exceção, escolhida pelo usuário: `dados/treinos.json`, cifrado. Perfis e ajustes ficam no `localStorage` do aparelho.
 - Nenhum vídeo sai do celular. A CSP `connect-src 'self'` do `index.html` garante isso; não a afrouxe.
 - Na dúvida, "não avaliada". Nunca aprovar o que não foi visto, e dizer na tela o que o exercício não permite avaliar (`notSeen`).
 - Um módulo por exercício. Pesquisar referências antes de definir limites, registrar em `docs/REFERENCIAS.md`
   o que é da fonte e o que é escolha do app, e dizer o que foi lido só no resumo.
 - Não copiar código sem licença.
 - Speediance por MCP: só leitura (`saved_workouts`, `saved_workout_detail`, `scheduled_workouts`). Não alterar treinos nem perfis.
-- Treinos e links ficam em `privado/`, que o Git ignora. Antes de cada commit, confira com `git status` que nada dali entrou.
+- Os treinos abertos e o código que os decifra ficam em `privado/`, que o Git ignora. Antes de cada commit, confira com `git status` que nada dali entrou.
 
 ## Testar
 
@@ -28,15 +28,17 @@ Para mudar a versão do MediaPipe: altere a Action, o `SHA256SUMS` e o nome do c
 
 ## Estado
 
-Prontos, de lado: os 23 módulos de `js/exercises/index.js` (partes 1a e 1b completas, da parte 2 tudo menos a elevação lateral, e da parte 3 os supinos, o desenvolvimento sentado, as elevações de quadril e o abdominal na corda).
+Prontos: os 25 módulos de `js/exercises/index.js` (partes 1a, 1b e 2 completas, a prancha da parte 4, e da parte 3 os supinos, o desenvolvimento sentado, as elevações de quadril e o abdominal na corda).
 
 Treino do dia:
 
-- `js/core/treino.js`: formato do link, validação e lista de séries. `js/core/guia.js`: conduz o treino sem toque. `js/dia.js`: tela inicial.
+- `js/core/treino.js`: cifra, validação e lista de séries. `js/core/guia.js`: conduz o treino sem toque. `js/dia.js`: tela inicial (perfil → lista por data → exercícios).
+- A máquina já conta e marca as pausas: no treino guiado a voz só diz correções, próximo exercício e quando virar.
 - `js/nomes.js`: nome em inglês da máquina → módulo e nome em português.
-- Novo link: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis, atualizar `privado/treinos.json` (sem cargas) e rodar `ferramentas/gerar-link.mjs`.
+- Atualizar treinos, quando o usuário pedir: ler `scheduled_workouts` e `saved_workout_detail` dos dois perfis (o conteúdo muda mesmo com o nome igual),
+  atualizar `privado/treinos.json` (sem cargas), rodar `node ferramentas/gerar-treinos.mjs` e publicar. Não apagar `privado/codigo.txt` nem `dados/treinos.json`: o sal e o código têm de continuar os mesmos.
 - Falta o usuário confirmar no celular: o sinal do braço, os tempos de aviso e preparo no início de `guia.js`, se o
-  relógio acompanha o da máquina e os vinte e um exercícios novos.
+  relógio acompanha o da máquina e os vinte e três exercícios novos.
 
 ## Próximo passo: mais exercícios
 
@@ -45,9 +47,8 @@ módulo, testar, registrar as referências. A classificação é uma previsão, 
 
 | Parte | Exercícios (nome na máquina) | O que falta no núcleo |
 |---|---|---|
-| 2. De frente | Standing Dual-Handle Lateral Raise | Vista de frente (hoje `naoLateral` recusa) e medidas dos dois lados. De lado não dá: testado no manequim, o modelo erra a mão. Exige virar o corpo no meio do treino |
-| 3. Banco e chão | Seated Alternating Shoulder Press (a câmera só vê um dos braços), Bridge With Leg Extension, Dead Bug, Bird Dog, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
-| 4. Parados | Bodyweight Plank, Mat Side Knee Plank, Pallof Press, Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Avaliar postura durante o tempo; o cronômetro já existe em `guia.js` |
+| 3. Banco e chão | Seated Alternating Shoulder Press (de frente, com `js/core/frente.js`), Seated Tricep Rope Crunch, Bridge With Leg Extension, Dead Bug, Bird Dog, Mat Side-Lying Clam, Mat Side-Leg Lift, Mat Lying Toe Taps, Mat Single-Leg Circle | Posição inicial sentada ou deitada: usar `startPose` |
+| 4. Parados | Mat Side Knee Plank (de frente), Pallof Press (o erro principal é girar, a câmera não mede), Dynamic Downward Dog with Heel Raises e os alongamentos (Chest, Triceps, Shoulder, Lat, Standing Quad, Hamstring, Hip Flexor, Glutes, Spinal) | Usar `js/core/postura.js` |
 | 5. Só guiados, sem nota | Standing Cable External Rotation, Standing Horizontal Woodchops, Mat Cat & Cow, Dynamic Shoulder Circles, Dynamic Standing Hip Circles, Mat Knee Pressure, Mat Open Book, Mat Standing Roll Down & Up, Mat Scapula Isolation, Mat Low Swan, Mat Mermaid, Punch With Speed, Dynamic Whole Body Rotation (Boxing), Sprinter Arm Swing | Nada: já funcionam no treino guiado. A câmera não mede bem rotação nem coluna |
 
 Também previsto, depois do mapeamento do corpo: vozes gravadas no lugar da voz do aparelho. O usuário gera os áudios num

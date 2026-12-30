@@ -16,6 +16,10 @@ export const REASONS = {
   fiqueEmPe: { screen: 'Fique em pé e parado um instante', voice: 'Fique em pé, parado, para começar.' },
   fiqueNaPassada: { screen: 'Fique em cima, na passada, e parado um instante', voice: 'Fique em cima, na passada, parado, para começar.' },
   posicaoInicial: { screen: 'Fique na posição inicial, parado um instante', voice: 'Fique na posição inicial, parado, para começar.' },
+  posicaoFrente: { screen: 'Fique de frente, braços ao lado do corpo', voice: 'Fique de frente para o celular, com os braços ao lado do corpo.' },
+  naoFrontal: { screen: 'Fique de frente para a câmera', voice: 'Fique de frente para o celular.' },
+  foraDoPlano: { screen: 'Abra os braços para os lados, não para a frente', voice: 'Abra os braços para os lados, não para a frente.' },
+  posicaoPrancha: { screen: 'Fique na prancha, corpo reto e parado', voice: 'Fique na prancha, com o corpo reto, para começar.' },
   passada: { screen: 'Ponha um pé bem à frente do outro', voice: 'Ponha um pé bem à frente do outro.' },
   lento: { screen: 'Celular lento: poucas imagens por segundo', voice: 'O celular está lento. Use o modelo leve.' },
 };
@@ -32,7 +36,7 @@ export function pickSide(landmarks, { split = false, aspect = 1, points = REQUIR
 }
 
 /** Devolve { ok, reason, hidden[], points, len }. `base` é a calibração em pé (ou null). */
-export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance, split = false, required = REQUIRED, rigid = RIGID, stretch = {} }) {
+export function assess(landmarks, { side, aspect, base, minVisibility, lengthTolerance, split = false, required = REQUIRED, rigid = RIGID, stretch = {}, visibility = {} }) {
   if (!landmarks) return { ok: false, reason: 'semPessoa', hidden: [] };
   const points = sidePoints(landmarks, side, aspect);
   const len = lengths(points);
@@ -44,7 +48,7 @@ export function assess(landmarks, { side, aspect, base, minVisibility, lengthTol
   });
   if (outside.length) return result('foraQuadro', outside.map((n) => POINT_NAMES[n]));
 
-  const hidden = required.filter((n) => points[n].v < minVisibility);
+  const hidden = required.filter((n) => points[n].v < Math.min(minVisibility, visibility[n] ?? 1));
   if (hidden.length) return result('pontosOcultos', hidden.map((n) => POINT_NAMES[n]));
 
   if (len.trunk + len.thigh + len.shank < 0.3) return result('longe');

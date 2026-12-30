@@ -162,8 +162,32 @@ Só encontrei orientação de treino, sem ângulos medidos. Os números abaixo s
 As fontes discordam sobre a altura da polia no face pull: na cabeça ou acima [45][46], ou no peito (Physitrack, só o trecho da busca).
 O app não avalia se o abdominal enrola a coluna ou só dobra o quadril, porque o modelo não dá pontos da coluna.
 
-**Elevação lateral:** não entrou. De lado, com o braço apontado para a câmera, o modelo real pôs a mão do manequim embaixo quando
-ela estava na altura do ombro. Precisa da vista de frente.
+## Elevação lateral, de frente
+
+De lado não dá: com o braço apontado para a câmera, o modelo real pôs a mão do manequim embaixo quando ela estava na altura do ombro.
+De frente, errou até uns 4° na abertura dos braços, com os pés fora da imagem.
+
+| Limite | Padrão | Base |
+|---|---|---|
+| Abertura mínima em cima | 75° | **Fonte:** protocolo de 90°, 2 s para subir e 2 s para descer [49]. **Escolha:** a folga de 15°. |
+| Abertura máxima | 100° | **Fonte:** passar de 90° foi associado a sinais de impacto no ombro; associação, não causa [50]. **Escolha:** a folga. |
+| Diferença entre os braços, tronco para o lado | 15° e 8° | **Escolha.** Não achei tolerância publicada. |
+
+## Prancha nos antebraços
+
+Não há consenso sobre o quanto o quadril pode sair da linha.
+
+| Limite | Padrão | Base |
+|---|---|---|
+| Quadril caído | 8° de dobra | **Fonte:** avaliadores costumam parar o teste com cerca de 5 cm de desvio [51], uns 9° (conta minha). **Escolha:** 8°, porque o modelo lê o quadril caído 4 a 6° a menos. |
+| Quadril alto | 15° de dobra | **Fonte:** 165° entre ombro, quadril e pé, escolha de engenharia não validada [52]. O app mede até o joelho. |
+| Cotovelo | até 20° da vertical do ombro | **Fonte:** cotovelo embaixo do ombro [53]. **Escolha:** o número. |
+| Correção | falada após 1,5 s | **Escolha.** |
+
+O modelo completo dá pouca confiança ao joelho de quem está deitado (0,3 a 0,6 no manequim) mesmo quando o acerta, por isso a prancha aceita 0,3 nele.
+
+**Pallof press e prancha lateral:** seguem só guiados. No Pallof o erro principal é girar o tronco, que uma câmera não mede bem;
+na prancha lateral falta testar o modelo com a pessoa deitada de lado e de frente para a câmera.
 
 ## Margem de erro da câmera
 
@@ -226,5 +250,10 @@ Por isso existe a faixa "no limite": passar do valor por até 5° não é dado c
 46. UNMC, *Cable Face Pulls*. [Transcrição](https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt) (lida por resumo)
 47. Breaking Muscle, *Cable Crunch*, 2022. [Artigo](https://breakingmuscle.com/cable-crunch/) (orientação de treino, lida por resumo)
 48. REP Fitness, *Cable Crunches*, 2026. [Artigo](https://repfitness.com/blogs/training/cable-crunches) (loja de equipamento, lida por resumo)
+49. Coratella G et al., 2020, *An Electromyographic Analysis of Lateral Raise Variations*. [PMC7503819](https://pmc.ncbi.nlm.nih.gov/articles/PMC7503819) (lido por resumo)
+50. *Characteristics of shoulder impingement in the recreational weight-training population*. [PubMed](https://pubmed.ncbi.nlm.nih.gov/24077379/) (só o trecho da busca)
+51. Artigo sobre testes de prancha, *BMC Sports Sci Med Rehabil*, 2023. [PMC10103397](https://pmc.ncbi.nlm.nih.gov/articles/PMC10103397) (só o trecho da busca)
+52. *Fitness Done Right*, 2019. [arXiv](https://arxiv.org/pdf/1911.07935) (lido em partes)
+53. ACE, *Front Plank*. [Biblioteca de exercícios](https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank) (só o trecho da busca)
 
 Consultada também: *A Biomechanical Review of the Squat Exercise*, Int J Sports Phys Ther, 2024, [PMC10987311](https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/): coxa paralela corresponde a cerca de 90 a 110° de flexão do joelho.

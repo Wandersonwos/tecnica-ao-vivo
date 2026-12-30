@@ -37,7 +37,7 @@ export class ArmSignal {
 
 /**
  * phase: 'anuncio' → 'camera' | 'preparo' → 'tempo' | 'espera' → 'descanso' → … → 'fim'
- * sessionFor(step) devolve uma Session, ou null se o exercício ainda não é avaliado.
+ * sessionFor(step) devolve uma Session, ou null se o exercício ainda não é avaliado (ou se é parado e a série é por repetições).
  */
 export class Guide {
   constructor(steps, sessionFor) {
@@ -120,8 +120,9 @@ export class Guide {
   #complete(t, events, restFrom = t) {
     const { step, session } = this;
     // Pode faltar uma repetição que ficou a meio quando o tempo acabou: não é inventada.
-    this.results.push({ step, reps: session?.reps ?? null });
-    events.push({ type: 'serie', step, reps: session?.reps ?? null });
+    const hold = session?.hold ?? null;
+    this.results.push({ step, reps: session?.reps ?? null, hold });
+    events.push({ type: 'serie', step, reps: session?.reps ?? null, hold });
     this.session = null;
     if (!this.next) { this.phase = 'fim'; this.endsAt = null; events.push({ type: 'fim' }); return; }
     this.phase = 'descanso';

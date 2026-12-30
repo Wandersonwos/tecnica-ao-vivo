@@ -189,6 +189,7 @@ test('módulos de exercício têm tudo o que o app usa', () => {
     assert.ok(ex.id && ex.name && ex.machine && ex.short && ex.notSeen && ex.setup.length); assert.ok(!ids.has(ex.id)); ids.add(ex.id);
     for (const l of Object.values(ex.limits)) assert.ok(l.label && l.why && l.min <= l.default && l.default <= l.max && l.step > 0);
     for (const c of ex.checks) assert.ok(c.id && c.label && c.evaluate);
-    assert.ok(ex.reps.end < ex.reps.start && ex.reps.start < ex.reps.minRange);
+    if (ex.hold) assert.ok(ex.hold.inPose && ex.startPose);
+    else assert.ok(ex.reps.end < ex.reps.start && ex.reps.start < ex.reps.minRange);
   }
 });

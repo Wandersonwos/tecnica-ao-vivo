@@ -1,15 +1,13 @@
-// Treinos importados por link. O conteúdo vai depois do # do endereço, parte que o navegador não envia ao servidor.
-// Formato: { v:1, p:perfil, x:[nomes na máquina], w:[[treino, [[x, cadaLado, [[séries, 'r'|'s', quantidade, descanso]]]]]], d:[[AAAA-MM-DD, w]] }
+// Treinos das próximas semanas, publicados cifrados em dados/treinos.json porque o repositório é público.
+// O código digitado no celular gera a chave; o que fica guardado no aparelho é a chave, não o código.
+// Conteúdo: { at, t: [{ v:1, p:perfil, x:[nomes na máquina], w:[[treino, [[x, cadaLado, [[séries, 'r'|'s', quantidade, descanso]]]]]], d:[[AAAA-MM-DD, w]] }] }
 
-const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-
-const MAX_LINK = 20000, MAX_JSON = 200000;
+const b64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const text = (s) => typeof s === 'string' && s.trim().length > 0 && s.length <= 80;
 const int = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 
-/** O link pode vir de qualquer lugar: só passa o que tem exatamente este formato. */
+/** Só passa o que tem exatamente este formato. */
 export function validate(o) {
   const ok = o?.v === 1 && text(o.p)
     && Array.isArray(o.x) && o.x.length <= 200 && o.x.every(text)
@@ -24,16 +22,30 @@ export function validate(o) {
   return o;
 }
 
-export const encode = async (o) =>
-  b64(await through(new TextEncoder().encode(JSON.stringify(validate(o))), new CompressionStream('deflate-raw')));
+export const ROUNDS = 600000;
+/** Sem distinguir maiúsculas nem traços, para ser fácil de digitar. */
+const normal = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-/** Aceita o link inteiro ou só o código. */
-export async function decode(link) {
-  const code = link.trim().replace(/^.*#t=/s, '');
-  if (!code || code.length > MAX_LINK || !/^[\w-]+$/.test(code)) throw new Error('link inválido');
-  const bytes = await through(unb64(code), new DecompressionStream('deflate-raw'));
-  if (bytes.length > MAX_JSON) throw new Error('grande demais');
-  return validate(JSON.parse(new TextDecoder().decode(bytes)));
+/** Chave em base64, a partir do código e do sal do arquivo. O sal não muda entre atualizações, senão o código teria de ser digitado de novo. */
+export async function keyFrom(code, file) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(normal(code)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(file.s), iterations: ROUNDS }, raw, 256);
+  return b64(new Uint8Array(bits));
+}
+const aes = (key, use) => crypto.subtle.importKey('raw', unb64(key), 'AES-GCM', false, [use]);
+
+export async function lock(content, key, salt) {
+  content.t.forEach(validate);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(key, 'encrypt'), new TextEncoder().encode(JSON.stringify(content)));
+  return { v: 1, s: salt, i: b64(iv), c: b64(new Uint8Array(c)) };
+}
+/** Falha se a chave estiver errada ou o arquivo tiver sido alterado. */
+export async function unlock(file, key) {
+  const bytes = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(file.i) }, await aes(key, 'decrypt'), unb64(file.c));
+  const content = JSON.parse(new TextDecoder().decode(bytes));
+  content.t.forEach(validate);
+  return content;
 }
 
 export const clean = (name) => name.replace(/\s+/g, ' ').trim();
@@ -41,11 +53,8 @@ export const clean = (name) => name.replace(/\s+/g, ' ').trim();
 /** Itens de um treino, com nomes no lugar dos índices. */
 export const itemsOf = (data, w) => data.w[w][1].map(([x, each, groups]) => ({ machine: clean(data.x[x]), each: !!each, groups }));
 
-/** O treino do dia ou, se não houver, o próximo. */
-export function pick(data, today) {
-  const next = data.d.filter(([d]) => d >= today).sort(([a], [b]) => a.localeCompare(b))[0];
-  return next ? { date: next[0], w: next[1], today: next[0] === today } : null;
-}
+/** Treinos marcados de hoje em diante, por data. */
+export const upcoming = (data, today) => data.d.filter(([d]) => d >= today).sort(([a], [b]) => a.localeCompare(b)).map(([date, w]) => ({ date, w }));
 
 /** Uma entrada por série (e por lado), na ordem da máquina. `item` aponta para a posição original na lista. */
 export function stepsOf(items, order = items.map((_, i) => i)) {

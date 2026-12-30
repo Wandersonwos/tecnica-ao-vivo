@@ -22,26 +22,32 @@
     <p>A câmera conta e avalia. O vídeo não sai do celular.</p>
   </header>
 
-  <section id="dia" aria-labelledby="dia-nome" hidden>
-    <div id="perfis" role="radiogroup" aria-label="Quem vai treinar"></div>
-    <h2 id="dia-nome"></h2>
-    <p id="dia-data" class="note"></p>
-    <button id="comecar-treino" class="primary" type="button">Começar treino</button>
-    <p id="dia-fim" class="note" hidden>Treino concluído. <button id="recomecar-dia" class="quiet" type="button">Recomeçar</button></p>
-    <ol id="lista-dia"></ol>
-    <p class="note">Posicione o celular de lado e deixe-o lá: o app conta, descansa e avisa o próximo por voz.
-      Nos exercícios sem câmera, levante um braço esticado por 2 segundos quando terminar.</p>
-    <div class="options"><label>Outro treino <select id="outro-treino"></select></label></div>
+  <section id="cofre" aria-labelledby="t-cofre" hidden>
+    <h2 id="t-cofre">Seus treinos</h2>
+    <label for="cofre-codigo">Digite o código dos treinos. É só uma vez neste celular.</label>
+    <input id="cofre-codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button id="cofre-abrir" class="primary" type="button">Abrir treinos</button>
+    <p id="cofre-aviso" class="note" role="status"></p>
   </section>
 
-  <details id="importar">
-    <summary>Atualizar treinos</summary>
-    <label for="importar-link">Cole aqui o link dos treinos</label>
-    <input id="importar-link" type="text" autocomplete="off" spellcheck="false">
-    <button id="importar-botao" class="quiet" type="button">Importar</button>
-    <p id="importar-aviso" class="note" role="status"></p>
-    <p id="importado" class="note"></p>
-  </details>
+  <section id="dia" aria-label="Treinos" hidden>
+    <div id="perfis" role="radiogroup" aria-label="Quem vai treinar"></div>
+    <div id="treinos">
+      <p id="treinos-aviso" class="note"></p>
+      <ol id="lista-treinos"></ol>
+      <p id="atualizado" class="note"></p>
+    </div>
+    <div id="treino" hidden>
+      <button id="voltar-lista" class="quiet" type="button">Todos os treinos</button>
+      <h2 id="dia-nome" tabindex="-1"></h2>
+      <p id="dia-data" class="note"></p>
+      <button id="comecar-treino" class="primary" type="button">Começar treino</button>
+      <p id="dia-fim" class="note" hidden>Treino concluído. <button id="recomecar-dia" class="quiet" type="button">Recomeçar</button></p>
+      <ol id="lista-dia"></ol>
+      <p class="note">Deixe o celular parado: o app acompanha a máquina e fala só as correções e o próximo exercício.
+        Nos exercícios sem câmera, levante um braço esticado por 2 segundos quando terminar.</p>
+    </div>
+  </section>
 
   <details id="avulso">
   <summary>Um exercício só</summary>
@@ -67,7 +73,7 @@
     <label>Modelo
       <select id="op-model"><option value="full">Completo (mais preciso)</option><option value="lite">Leve (celular lento)</option></select></label>
     <label class="check"><input type="checkbox" id="op-voice"> Falar as correções</label>
-    <label class="check"><input type="checkbox" id="op-count"> Contar em voz alta</label>
+    <label class="check"><input type="checkbox" id="op-count"> Contar em voz alta (só em “Um exercício só”)</label>
     <button id="testar-voz" class="quiet" type="button">Testar voz</button>
     <p id="aviso-voz" class="note" hidden></p>
   </section>

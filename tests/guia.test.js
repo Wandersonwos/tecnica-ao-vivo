@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encode, decode, validate, itemsOf, stepsOf, pick } from '../js/core/treino.js';
+import { keyFrom, lock, unlock, validate, itemsOf, stepsOf, upcoming } from '../js/core/treino.js';
 import { Guide, ArmSignal } from '../js/core/guia.js';
 import { Session } from '../js/core/session.js';
 import { exerciseFor, nameOf } from '../js/nomes.js';
@@ -39,20 +39,24 @@ function squat(g, from, reps) {
   return { t, types: out.map((e) => e.type) };
 }
 
-test('link: vai e volta igual, inteiro ou só o código', async () => {
-  const code = await encode(DATA);
-  assert.deepEqual(await decode(`https://exemplo.test/app/#t=${code}`), DATA);
-  assert.deepEqual(await decode(` ${code}\n`), DATA);
+test('treinos cifrados: abrem com o código, sem ligar para traços e maiúsculas', async () => {
+  const s = btoa('sal de teste 123'), content = { at: '2030-01-01', t: [DATA] };
+  const key = await keyFrom('ABCD-EFGH-2345', { s });
+  const file = await lock(content, key, s);
+  assert.deepEqual(await unlock(file, await keyFrom(' abcd efgh2345', file)), content);
+  assert.ok(!JSON.stringify(file).includes('Treino') && !atob(file.c).includes('Teste'));
+  await assert.rejects(unlock(file, await keyFrom('ABCD-EFGH-2346', file)));
+  const bytes = [...atob(file.c)]; bytes[5] = String.fromCharCode(bytes[5].charCodeAt(0) ^ 1);
+  await assert.rejects(unlock({ ...file, c: btoa(bytes.join('')) }, key)); // arquivo alterado
 });
-test('link estragado ou com formato estranho é recusado', async () => {
-  await assert.rejects(decode('https://exemplo.test/')); await assert.rejects(decode('#t=abc'));
+test('formato estranho é recusado', () => {
   for (const bad of [{}, { ...DATA, v: 2 }, { ...DATA, p: '' }, { ...DATA, d: [['amanhã', 0]] }, { ...DATA, d: [['2030-01-02', 9]] },
     { ...DATA, w: [['X', [[99, 0, [[1, 'r', 8, 5]]]]]] }, { ...DATA, w: [['X', [[0, 0, [[1e9, 'r', 8, 5]]]]]] }]) assert.throws(() => validate(bad));
 });
-test('treino do dia: o de hoje ou o próximo', () => {
-  assert.deepEqual(pick(DATA, '2030-01-02'), { date: '2030-01-02', w: 0, today: true });
-  assert.deepEqual(pick(DATA, '2030-01-03'), { date: '2030-01-05', w: 0, today: false });
-  assert.equal(pick(DATA, '2030-02-01'), null);
+test('lista: de hoje em diante, por data', () => {
+  assert.deepEqual(upcoming(DATA, '2030-01-02'), [{ date: '2030-01-02', w: 0 }, { date: '2030-01-05', w: 0 }]);
+  assert.deepEqual(upcoming(DATA, '2030-01-03').map((x) => x.date), ['2030-01-05']);
+  assert.deepEqual(upcoming(DATA, '2030-02-01'), []);
 });
 test('séries: ordem da máquina, dois lados e ordem alterada', () => {
   assert.deepEqual(STEPS.map((s) => [s.item, s.set, s.total, s.side, s.reps ?? `${s.secs}s`]),

@@ -36,6 +36,12 @@ input[type=radio], input[type=checkbox] { width: 22px; height: 22px; accent-colo
 #perfis label:has(:checked) { border-color: var(--texto); }
 #dia h2 { font-size: 1.7rem; margin: 1.4rem 0 .2rem; text-wrap: balance; } #dia-data { margin: 0 0 1rem; }
 #comecar-treino { width: 100%; min-height: 60px; font-size: 1.15rem; }
+#lista-treinos { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .6rem; }
+.treino { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: .8rem; text-align: left; background: var(--painel); border: 2px solid transparent; border-radius: 12px; padding: .7rem 1rem; min-height: 64px; }
+.treino span { font-weight: 600; } .treino small { display: block; color: var(--suave); font-weight: 400; }
+.treino em { font-style: normal; font-size: .85rem; font-weight: 700; color: var(--atencao); white-space: nowrap; }
+#lista-treinos [data-state=hoje] .treino { border-color: var(--texto); } #lista-treinos [data-state=feito] em { color: var(--ok); }
+#treino > #voltar-lista { margin-top: 1rem; } #dia-nome:focus { outline: none; }
 #lista-dia { list-style: none; margin: 1.2rem 0; padding: 0; counter-reset: ex; }
 #lista-dia li { counter-increment: ex; border-bottom: 1px solid var(--linha); }
 .item { width: 100%; display: grid; grid-template-columns: 2ch 1fr auto; gap: .8rem; align-items: center; text-align: left; background: none; border: 0; border-radius: 0; padding: .7rem 0; min-height: 60px; }
@@ -50,8 +56,8 @@ input[type=radio], input[type=checkbox] { width: 22px; height: 22px; accent-colo
 #inicio > details { border-top: 1px solid var(--linha); margin-top: 1.2rem; }
 #inicio > details + details { margin-top: 0; }
 #inicio > details > summary { min-height: 52px; display: list-item; align-content: center; font-weight: 700; cursor: pointer; }
-#importar label { display: block; } #importar button { width: 100%; }
-#importar-link { font: inherit; color: inherit; background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; width: 100%; min-height: 48px; padding: 0 .8rem; margin: .5rem 0; }
+#cofre label { display: block; } #cofre button { width: 100%; }
+#cofre-codigo { font: inherit; color: inherit; background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; width: 100%; min-height: 48px; padding: 0 .8rem; margin: .5rem 0; }
 
 .options label { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 56px; }
 .options select { background: var(--painel); border: 1px solid var(--linha); padding: 0 .7rem; max-width: 60%; }

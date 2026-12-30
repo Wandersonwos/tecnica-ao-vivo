@@ -4,8 +4,8 @@ import { fmt } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 const GENERAL = {
-  minVisibility: { label: 'Visibilidade mínima dos pontos', unit: '%', min: 0.3, max: 0.95, step: 0.05, why: 'Mais alto: mais avisos de "não vejo". Mais baixo: aceita pontos duvidosos.' },
-  lengthTolerance: { label: 'Variação aceita no tamanho dos segmentos', unit: '%', min: 0.1, max: 0.5, step: 0.01, why: 'Osso não muda de tamanho. Se mudar mais que isto na imagem, o ponto está errado. A coxa tem 8% a mais.' },
+  minVisibility: { label: 'Visibilidade mínima dos pontos', unit: 'fração', min: 0.3, max: 0.95, step: 0.05, why: 'Mais alto: mais avisos de "não vejo". Mais baixo: aceita pontos duvidosos.' },
+  lengthTolerance: { label: 'Variação aceita no tamanho dos segmentos', unit: 'fração', min: 0.1, max: 0.5, step: 0.01, why: 'Osso não muda de tamanho. Se mudar mais que isto na imagem, o ponto está errado. A coxa tem 8% a mais.' },
   marginDeg: { label: 'Margem de erro dos ângulos', unit: '°', min: 0, max: 12, step: 1, why: 'Estudos do MediaPipe mostram erros de cerca de 5 a 11°. Dentro da margem o app diz "no limite".' },
   marginSec: { label: 'Margem de erro do tempo', unit: 's', min: 0, max: 1, step: 0.1, why: 'Folga para o ritmo.' },
 };
@@ -13,6 +13,7 @@ const VALUES = [
   ['kneeFlexion', 'Joelho'], ['hipFlexion', 'Quadril'], ['trunk', 'Tronco'],
   ['tibia', 'Canela'], ['thigh', 'Coxa'], ['heelRise', 'Calcanhar'],
   ['elbowFlexion', 'Cotovelo'], ['shoulderFlexion', 'Braço'],
+  ['abdL', 'Abertura esq.'], ['abdR', 'Abertura dir.'],
 ];
 const POINTS = [['shoulder', 'Vê ombro'], ['elbow', 'Vê cotovelo'], ['wrist', 'Vê punho'], ['hip', 'Vê quadril'], ['knee', 'Vê joelho'], ['ankle', 'Vê tornozelo'], ['heel', 'Vê calcanhar'], ['toe', 'Vê ponta do pé']];
 
@@ -67,7 +68,7 @@ export function initDiagnostics({ exercise, limits, limitsReset }) {
       shownAt = now;
       const f = session.frame;
       for (const [k] of VALUES) cells[k].textContent = fmt(f.m?.[k], '°');
-      for (const [k] of POINTS) cells[k].textContent = f.points ? fmt(f.points[k].v, '%') : '–';
+      for (const [k] of POINTS) cells[k].textContent = f.points ? fmt(f.points[k].v, 'fração') : '–';
       const level = tilt.roll === null ? '' : ` · celular torto ${fmt(tilt.roll, '°')}, inclinado ${fmt(tilt.pitch, '°')}`;
       $('diag-estado').textContent = `${f.ok ? 'Imagem confiável' : REASONS[f.reason].screen} · ${session.phase} · ${fmt(fps ?? 0, '')} imagens/s · ${delegate}${level}`;
     },

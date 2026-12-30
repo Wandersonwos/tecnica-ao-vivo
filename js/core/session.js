@@ -4,8 +4,11 @@ import { measure, facing, median } from './geometry.js';
 import { assess, pickSide } from './quality.js';
 import { RepDetector } from './rep.js';
 import { evaluateRep } from './checks.js';
+import { HoldMonitor } from './postura.js';
+import { assessFront, measureFront } from './frente.js';
 
 const CALIBRATION_S = 0.6;   // tempo parado na posição inicial
+const CALIBRATION_GAP_S = 0.3;
 const LOST_RESET_S = 3;      // sem visão por este tempo: recalibra
 const LOST_WARN_S = 1;       // avisa que não está vendo
 
@@ -16,7 +19,7 @@ export class Session {
   /** options: { minVisibility, lengthTolerance, marginDeg, marginSec } (lidos a cada quadro) */
   constructor(exercise, limits, options) {
     Object.assign(this, { exercise, limits, options });
-    this.detector = new RepDetector(exercise.reps, exercise.signal);
+    this.detector = exercise.hold ? new HoldMonitor(exercise) : new RepDetector(exercise.reps, exercise.signal);
     this.reps = [];
     this.state = 'calibrando';
     this.base = null;
@@ -32,17 +35,19 @@ export class Session {
   /** landmarks: 33 pontos normalizados ou null. t em segundos. */
   push(t, landmarks, aspect) {
     const events = [];
-    if (landmarks && !this.base) this.side = pickSide(landmarks, { split: this.exercise.split, aspect, points: this.exercise.points });
-    const q = assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split, required: this.exercise.points, rigid: this.exercise.rigid, stretch: this.exercise.stretch });
+    const front = this.exercise.view === 'frente';
+    if (landmarks && !this.base && !front) this.side = pickSide(landmarks, { split: this.exercise.split, aspect, points: this.exercise.points });
+    const q = front ? assessFront(landmarks, { ...this.options, aspect, base: this.base }) : assess(landmarks, { ...this.options, side: this.side, aspect, base: this.base, split: this.exercise.split, required: this.exercise.points, rigid: this.exercise.rigid, stretch: this.exercise.stretch, visibility: this.exercise.visibility });
     let m = null;
-    if (q.points) {
+    if (q.points && front) m = measureFront(q.points, q.other);
+    else if (q.points) {
       m = measure(q.points, this.base?.dir ?? this.#facing(q.points));
       const feet = Math.min(q.points.heel.v, q.points.toe.v) >= this.options.minVisibility;
       m.heelRise = feet && Number.isFinite(this.base?.foot) ? m.foot - this.base.foot : null;
       if (!feet) m.foot = null;
       if (q.points.wrist.v < this.options.minVisibility) Object.assign(m, { elbowFlexion: null, reach: null, lift: null });
     }
-    this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, m };
+    this.frame = { ok: q.ok, reason: q.reason, hidden: q.hidden, points: q.points ?? null, other: q.other ?? null, m };
 
     if (this.state === 'calibrando') this.#calibrate(t, q, m, events);
     else this.#track(t, q.ok ? m : null, events);
@@ -51,6 +56,8 @@ export class Session {
   }
 
   #calibrate(t, q, m, events) {
+    // O modelo perde a pessoa em quadros soltos, sobretudo deitada: uma falha curta não recomeça a contagem.
+    if (!q.ok && this.window.length && t - this.window.at(-1).t < CALIBRATION_GAP_S) return;
     if (!q.ok || !(this.exercise.startPose ?? standingPose)(m)) {
       this.window = [];
       if (q.ok) this.frame = { ...this.frame, ok: false, reason: this.exercise.startReason ?? 'fiqueEmPe' };
@@ -75,7 +82,7 @@ export class Session {
     this.base = {
       dir: last.dir,
       foot: med((w) => w.m.foot),
-      signal: med((w) => this.exercise.signal(w.m)),
+      signal: this.exercise.hold ? null : med((w) => this.exercise.signal(w.m)),
       len: Object.fromEntries(Object.keys(q.len).map((k) => [k, med((w) => w.len[k])])),
     };
     this.window = [];
@@ -85,6 +92,11 @@ export class Session {
   }
 
   #track(t, m, events) {
+    if (this.exercise.hold) {
+      const { marginDeg: deg, marginSec: sec } = this.options;
+      events.push(...this.detector.push(t, m, this.limits, { deg, sec }));
+      return;
+    }
     const rep = this.detector.push(t, m);
     if (rep && this.#counts(rep)) this.#record(rep, events);
     if (!this.detector.moving) this.reached = false;
@@ -136,5 +148,7 @@ export class Session {
   }
 
   get phase() { return this.state === 'calibrando' ? 'calibrando' : this.detector.phase; }
+  /** Segundos de postura vistos, só nos exercícios parados. */
+  get hold() { return this.exercise.hold ? this.detector.summary : null; }
   removeLast() { return this.reps.pop(); }
 }

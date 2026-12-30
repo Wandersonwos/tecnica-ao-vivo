@@ -37,6 +37,11 @@ Ajoelhado, use `facing: facingKneeling`. Os testes sintéticos não mostram os d
 Braço que abre para a câmera: meça a altura da mão (`lift`), não o ângulo. Só serve se o manequim confirmar: na elevação lateral falhou.
 Se os braços ficam esticados no alto em algum momento, use `overhead`, senão o app entende "terminei".
 
+Parados (`js/core/postura.js`): use `hold: { inPose }` no lugar de `signal`, `reps` e `progress`; os `checks` recebem as medidas do instante.
+`visibility: { ponto: valor }` aceita menos confiança num ponto que o manequim mostrou estar certo.
+De frente (`js/core/frente.js`): `view: 'frente'`, com as medidas `abdL`, `abdR`, `abd`, `uneven` e `lean`. Pernas e mãos podem ficar fora da imagem.
+Unidade `%`: o valor já vem em porcentagem (45 = 45%).
+
 Para testar com o modelo real, gere poses livres com `ferramentas/manequim.py seq`. Um navegador em segundo plano entrega
 cerca de 1 imagem por segundo: passe o vídeo quadro a quadro.
 

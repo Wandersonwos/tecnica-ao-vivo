@@ -10,12 +10,12 @@ import { initDiagnostics } from './diagnostics.js';
 import { fmt } from './format.js';
 import { Guide } from './core/guia.js';
 import { exerciseFor, nameOf } from './nomes.js';
-import { initDay, renderDay, pendingSteps, markDone, amount, sideText } from './dia.js';
+import { initDay, renderDay, pendingSteps, markDone, sideText } from './dia.js';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video'), canvas = $('desenho');
 const VERDICT = { boa: 'Boa', atencao: 'No limite', corrigir: 'Corrigir', naoAvaliada: 'Não avaliada' };
-const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando', puxada: 'Puxando' };
+const PHASE = { calibrando: 'Conferindo a posição', topo: 'Pronto', descida: 'Descendo', subida: 'Subindo', ida: 'Empurrando', volta: 'Voltando', puxada: 'Puxando', segurando: 'Segurando' };
 /** Remada e rosca começam subindo; ao empurrar para a frente, é ida e volta. */
 const phaseWords = (ex) => ex.words ?? (ex.pullsUp ? ['subida', 'descida'] : ['descida', 'subida']);
 const phaseText = (p) => {
@@ -86,7 +86,7 @@ async function start(file = null, steps = null) {
     me.steps = steps;
     me.guide = new Guide(steps, (step) => {
       const ex = exerciseFor(step.machine);
-      if (!ex) return null;
+      if (!ex || (ex.hold && !step.secs)) return null;
       exercise = ex; limits = limitsFor(ex); diag.refresh();
       return new Session(ex, limits, settings);
     });
@@ -202,8 +202,10 @@ function frame(me, meta) {
   if (!me.guide) events = me.session.push(t, lm, aspect);
   else if (me.armed) { events = me.guide.push(t, lm, aspect); me.session = me.guide.active ?? IDLE; }
   const s = me.session, f = s.frame;
-  if (f.reason === 'foraQuadro') f.hint = framingHint(lm, aspect);
-  if (!me.armed) position(me, now, framingHint(lm, aspect));
+  // Antes da série, o enquadramento é o do exercício que vem primeiro.
+  const front = (me.armed ? exercise : me.steps ? exerciseFor(me.steps[0].machine) : exercise)?.view === 'frente';
+  if (f.reason === 'foraQuadro') f.hint = framingHint(lm, aspect, front);
+  if (!me.armed) position(me, now, framingHint(lm, aspect, front));
   else if (me.guide) guided(me, t, events, now);
   else {
     events.forEach(handle);
@@ -211,12 +213,13 @@ function frame(me, meta) {
     if (f.reason && s.warned && now > (me.nag ?? Infinity)) { say(blindText(f, true)); me.nag = now + 8000; }
     const phase = s.reps.length || s.phase !== 'topo' ? phaseText(s.phase) : 'Pode começar';
     if ($('fase').textContent !== phase) $('fase').textContent = phase;
+    if (s.hold) setText('contagem', String(Math.floor(s.hold.good + s.hold.fix)));
     setBlind(s.warned);
     if (s.warned) message(blindText(f), 'atencao');
     log(me, t, f);
   }
   if (run !== me) return; // o treino acabou neste quadro
-  gauge(f.ok && s.state === 'ativo' ? exercise.progress(f.m, limits) : 0);
+  gauge(f.ok && s.state === 'ativo' ? exercise.progress?.(f.m, limits) ?? 0 : 0);
   const mirrored = !!me.cam?.front;
   $('moldura').classList.toggle('espelho', mirrored);
   draw(canvas, f, { minVisibility: settings.minVisibility, mirrored, angles: diag.open, arm: !!exercise.points?.includes('elbow') });
@@ -242,8 +245,6 @@ function guided(me, t, events, now) {
   const left = g.left(t), step = g.step, resting = g.phase === 'descanso';
   if (left !== null && left !== me.shownLeft) {
     me.shownLeft = left;
-    if (resting && left === 10 && step.rest >= 25) say(`Dez segundos. ${describe(g.next)}.`);
-    if (g.phase === 'tempo' && left === 10 && step.secs >= 30) say('Dez segundos.');
   }
   setText('contagem', left !== null ? String(left) : step.reps && me.session !== IDLE ? String(me.session.reps.length) : step.reps ? '…' : String(step.secs));
   const sets = step.total > 1 ? `série ${step.set} de ${step.total}` : '';
@@ -254,32 +255,52 @@ function guided(me, t, events, now) {
   if (s.warned) message(blindText(s.frame), 'atencao');
   if (s !== IDLE) log(me, t, s.frame);
 }
+/** Ao passar de um exercício filmado de lado para um de frente, ou o contrário, avisa para virar. */
+function turnTo(steps, index) {
+  const view = (s) => { const ex = exerciseFor(s.machine); return ex && (ex.view ?? 'lado'); };
+  const now = view(steps[index]);
+  if (!now || steps[index - 1]?.machine === steps[index].machine) return null;
+  const before = steps.slice(0, index).map(view).filter(Boolean).at(-1) ?? 'lado';
+  return now === before ? null : now === 'frente' ? 'Fique de frente para o celular.' : 'Fique de lado para o celular.';
+}
 const GUIDE_EVENTS = {
-  agora({ step }, speech) {
+  agora({ step }, speech, me) {
     gauge(0);
     $('criterios').replaceChildren();
     message(describe(step), 'ok');
-    speech.push(`Agora, ${describe(step)}, ${amount(step)}.`);
+    // A máquina já conta e marca as pausas: a voz só diz o que muda.
+    const before = me.guide.steps[me.guide.index - 1];
+    if (before?.machine !== step.machine) speech.push(`Agora, ${nameOf(step.machine)}.`);
+    const turn = turnTo(me.guide.steps, me.guide.index);
+    if (turn) { speech.push(turn); message(`${describe(step)}. ${turn}`, 'ok'); }
+
   },
-  esperaSinal(e, speech) {
+  esperaSinal(e, speech, me) {
     message('Levante um braço por 2 s quando terminar');
-    speech.push('Quando terminar, levante um braço.');
+    const { set, side } = me.guide.step;
+    if (set === 1 && side < 2) speech.push('Quando terminar, levante um braço.');
   },
-  valendo(e, speech) { message('Valendo', 'ok'); speech.push('Valendo.'); },
-  serie({ step, reps }, speech, me) {
+  valendo() { message('Valendo', 'ok'); },
+  serie({ step, reps, hold }, speech, me) {
     // Exercício completo: fica marcado mesmo que o treino seja interrompido depois.
     if (me.guide.steps[me.guide.index + 1]?.item !== step.item) markDone(step.item);
-    const cue = topCue(reps ?? []);
-    speech.push(step.reps && reps ? `Série terminada, contei ${reps.length}.` : 'Terminado.');
+    const cue = hold ? hold.cue : topCue(reps ?? []);
+    if (hold) speech.push(holdText(step.secs, hold));
     if (cue) speech.push(`Na próxima: ${cue}`);
     $('criterios').replaceChildren();
   },
-  descanso({ seconds, next }, speech) {
+  descanso({ next }, speech, me) {
     message(`Depois: ${describe(next)}`, 'ok');
-    speech.push(`Descanse ${seconds} segundos. Depois, ${describe(next)}.`);
+    if (next.machine !== me.guide.step.machine) speech.push(`Depois, ${nameOf(next.machine)}.`);
   },
   fim(e, speech) { speech.push('Treino concluído. Parabéns!'); },
 };
+/** Do tempo da série, quanto foi visto com boa postura. */
+function holdText(secs, { good, fix }) {
+  if (good + fix < 1) return 'Não consegui avaliar a postura.';
+  const blind = Math.round(secs - good - fix);
+  return `Postura boa em ${Math.min(secs, Math.round(good))} de ${secs} segundos.${blind >= 3 ? ` ${blind} não foram vistos.` : ''}`;
+}
 /** Correção mais repetida numa lista de repetições. */
 function topCue(reps) {
   const n = {};
@@ -346,21 +367,29 @@ const handle = (e) => ({
     else message(startHint());
   },
   recalibrar() {},
+  postura({ status, cue, checks }) {
+    message(cue ?? 'Isso, mantenha', status);
+    showChecks(checks);
+    say(cue ?? 'Isso, mantenha.');
+  },
   repeticao({ rep }) {
     $('lente').hidden = true; // trocar agora perderia a série
     $('contagem').textContent = rep.number;
     const text = { boa: 'Boa!', atencao: 'No limite', corrigir: rep.cue, naoAvaliada: `Não avaliada: ${rep.problem}` }[rep.verdict];
     message(text, rep.verdict);
-    $('criterios').replaceChildren(...rep.checks.map((c) => {
-      const li = el('li', { textContent: `${c.label} ${c.status === 'na' ? 'não avaliado' : fmt(c.value, c.unit)}` });
-      li.dataset.status = c.status;
-      return li;
-    }));
+    showChecks(rep.checks);
     const spoken = { boa: 'Boa.', atencao: '', corrigir: rep.cue, naoAvaliada: 'Não consegui avaliar.' }[rep.verdict];
-    say(`${settings.countAloud ? `${rep.number}. ` : ''}${spoken}`.trim());
+    say(`${settings.countAloud && !run.guide ? `${rep.number}. ` : ''}${spoken}`.trim());
   },
 })[e.type](e);
 
+function showChecks(checks) {
+  $('criterios').replaceChildren(...checks.map((c) => {
+    const li = el('li', { textContent: `${c.label} ${c.status === 'na' ? 'não avaliado' : fmt(c.value, c.unit)}` });
+    li.dataset.status = c.status;
+    return li;
+  }));
+}
 const setBlind = (on) => $('aovivo').classList.toggle('cego', on);
 function gauge(v) {
   const p = Math.min(1, Math.max(0, v));
@@ -368,7 +397,7 @@ function gauge(v) {
   $('medidor').classList.toggle('cheio', p >= 1);
 }
 
-const COLS = ['kneeFlexion', 'hipFlexion', 'trunk', 'tibia', 'thigh', 'heelRise', 'elbowFlexion', 'shoulderFlexion'];
+const COLS = ['abdL', 'abdR', 'kneeFlexion', 'hipFlexion', 'trunk', 'tibia', 'thigh', 'heelRise', 'elbowFlexion', 'shoulderFlexion'];
 function log(me, t, f) {
   if (me.log.length < 60000) me.log.push([t, f.ok ? '' : f.reason, me.session.phase, me.session.reps.length, ...COLS.map((c) => f.m?.[c] ?? null)]);
 }
@@ -383,7 +412,7 @@ function finish() {
   if (!run) return;
   const me = run;
   if (me.failed || !me.armed) { stop(); show('inicio'); renderDay(); return; }
-  last = { exercise, reps: me.session.reps, log: me.log, results: me.guide?.results ?? null };
+  last = { exercise, reps: me.session.reps, hold: me.guide ? null : me.session.hold, log: me.log, results: me.guide?.results ?? null };
   const ended = me.guide?.phase === 'fim';
   stop(ended); // no fim do treino, deixa terminar a última frase
   $('exportar').disabled = !me.log.length;
@@ -403,7 +432,16 @@ function renderSummary() {
   $('repetir').textContent = last.results ? 'Voltar ao treino' : 'Nova série';
   $('voltar').hidden = !!last.results;
   if (last.results) return renderWorkout(last.results);
-  const { reps, exercise: ex } = last;
+  const { reps, hold, exercise: ex } = last;
+  if (hold) {
+    const total = Math.round(hold.good + hold.fix);
+    $('resumo-titulo').textContent = `${total} s vistos`;
+    $('resumo-texto').textContent = total ? `${ex.name}: ${holdText(total, hold)}${hold.cue ? ` Foco da próxima: ${hold.cue}` : ''}`
+      : 'Não vi a posição. Confira a câmera e veja os ângulos no diagnóstico.';
+    $('descartar').hidden = true;
+    $('resumo-tabela').replaceChildren();
+    return;
+  }
   const count = (v) => reps.filter((r) => r.verdict === v).length;
   $('resumo-titulo').textContent = `${reps.length} ${reps.length === 1 ? 'repetição' : 'repetições'}`;
   const parts = [[count('boa'), 'boa', 'boas'], [count('atencao'), 'no limite'], [count('corrigir'), 'a corrigir'], [count('naoAvaliada'), 'não avaliada', 'não avaliadas']];
@@ -424,11 +462,12 @@ function renderSummary() {
 }
 function renderWorkout(results) {
   $('resumo-titulo').textContent = `${results.length} ${results.length === 1 ? 'série' : 'séries'}`;
-  const cue = topCue(results.flatMap((r) => r.reps ?? []));
+  const cue = topCue(results.flatMap((r) => (r.hold ? [r.hold] : r.reps ?? [])));
   $('resumo-texto').textContent = cue ? `Correção que mais apareceu: ${cue}` 
-    : results.some((r) => r.reps?.some((x) => x.verdict !== 'naoAvaliada')) ? 'Nenhuma correção nas séries avaliadas.' : 'A câmera não avaliou nenhuma série.';
+    : results.some((r) => r.hold ? r.hold.good + r.hold.fix >= 1 : r.reps?.some((x) => x.verdict !== 'naoAvaliada')) ? 'Nenhuma correção nas séries avaliadas.' : 'A câmera não avaliou nenhuma série.';
   $('descartar').hidden = true;
-  const line = ({ step, reps }) => {
+  const line = ({ step, reps, hold }) => {
+    if (hold) return [describe(step), `${step.secs} s`, holdText(step.secs, hold), hold.cue ?? ''];
     const count = (v) => reps.filter((r) => r.verdict === v).length;
     const good = reps && count('boa') + count('atencao'), fix = reps && count('corrigir'), blind = reps && count('naoAvaliada');
     return [describe(step), step.reps ? `${reps ? `${reps.length} de ` : ''}${step.reps}` : `${step.secs} s${reps ? `, ${reps.length} rep.` : ''}`,
@@ -457,7 +496,7 @@ $('arquivo').onchange = () => {
 };
 $('exportar').onclick = () => {
   const num = (v) => (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : v ?? '');
-  const head = ['tempo_s', 'problema', 'fase', 'repeticoes', 'joelho', 'quadril', 'tronco', 'canela', 'coxa', 'calcanhar', 'cotovelo', 'braco'];
+  const head = ['tempo_s', 'problema', 'fase', 'repeticoes', 'braco_esq', 'braco_dir', 'joelho', 'quadril', 'tronco', 'canela', 'coxa', 'calcanhar', 'cotovelo', 'braco'];
   const t0 = last.log[0][0];
   const csv = [head, ...last.log.map(([t, ...r]) => [t - t0, ...r])].map((r) => r.map(num).join(';')).join('\n');
   const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' })), download: `${last.exercise.id}.csv` });

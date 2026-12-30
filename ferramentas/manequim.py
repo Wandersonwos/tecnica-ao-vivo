@@ -3,6 +3,7 @@
 # uso: python3 ferramentas/manequim.py squat|rdl saida.webm "[(joelho,canela,tronco), ...]" [previa.png]
 # braços: manequim.py braco saida.webm "[(joelho,canela,tronco,ombro,cotovelo) inicial, final, final 2...]"
 # livre: manequim.py seq saida.webm "[(segundos,(joelho,canela,tronco,ombro,cotovelo)), ...]" vai de uma pose à seguinte
+# de frente: manequim.py frente saida.webm "[(segundos,(braço esq., braço dir., tronco para o lado)), ...]"; MANEQUIM_ESCALA maior corta pés e mãos
 # Mais dois ângulos opcionais, (…,abertura do braço, abertura do antebraço), apontam-nos para a câmera: 90 = só para ela.
 # Deitado: tronco perto de -90. MANEQUIM_ESCALA (pixels por metro) e MANEQUIM_X, MANEQUIM_Y (metros) enquadram.
 # ex.: python3 ferramentas/manequim.py squat /tmp/agacho.webm "[(118,30,42),(85,25,35)]"
@@ -39,7 +40,8 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     else:
         bar=(Sx[0]-n[0]*.07,Sx[1]-n[1]*.07+.03);hand=(bar[0]+.02,bar[1]);el=(Sx[0]-.10,Sx[1]-.24)
     # pe
-    if tibia>70: limb((A[0]+.02,.07),(A[0]-.17,.03),.045,.028,(230,230,235)) # ajoelhado: pé para trás
+    if tibia>50 and trunk>50: limb((A[0]-.03,A[1]+.02),(A[0]+.03,.03),.045,.03,(230,230,235)) # prancha: na ponta do pé
+    elif tibia>70: limb((A[0]+.02,.07),(A[0]-.17,.03),.045,.028,(230,230,235)) # ajoelhado: pé para trás
     else: limb((A[0]-.035,.045),(A[0]+.17,.03),.045,.028,(230,230,235))
     limb(K,A,.058,.038,skin)
     # tronco
@@ -61,13 +63,37 @@ def frame(knee,tibia,trunk,ex,bg,arm=None):
     if ex=='rdl' : d.line([b,(b[0]+20,H*.93*S)],fill=(20,20,20),width=5)
     else: d.line([b,(b[0]+20,H*.93*S)],fill=(20,20,20),width=5)
     return im.resize((W,H),Image.LANCZOS)
+def front(left,right,lean,bg):
+    # de frente para a câmera: abertura de cada braço (0 = junto ao corpo, 90 = altura do ombro) e tronco para o lado
+    im=bg.copy();d=ImageDraw.Draw(im)
+    P=lambda x,y:((W*.5+(x+OX)*PX)*S,(H*.93-(y+OY)*PX)*S)
+    def limb(a,b,ra,rb,c):
+        (x1,y1),(x2,y2)=P(*a),P(*b)
+        for i in range(41):
+            f=i/40;r=(ra+(rb-ra)*f+.01*math.sin(math.pi*f))*PX*S;x=x1+(x2-x1)*f;y=y1+(y2-y1)*f;d.ellipse([x-r,y-r,x+r,y+r],fill=c)
+    skin=(198,150,120);shirt=(170,50,45);short=(35,40,60);hy=.09+SH+TH;c=(TR*math.sin(lean*R),hy+TR*math.cos(lean*R))
+    for s in (-1,1):
+        hip,kn,an=(s*.1,hy),(s*.11,.09+SH),(s*.12,.09)
+        limb(an,(s*.15,.04),.045,.04,(230,230,235));limb(kn,an,.058,.038,skin);limb(hip,kn,.1,.062,skin);limb(hip,(s*.108,hy-.28),.115,.085,short)
+    limb((0,hy+.02),(0,hy+.02),.15,.15,short);q=[]
+    for s in (-1,1): q.append((c[0]+s*.17*math.cos(lean*R),c[1]-s*.17*math.sin(lean*R)))
+    d.polygon([P(-.16,hy),P(.16,hy),P(q[1][0]+.02,q[1][1]+.03),P(q[0][0]-.02,q[0][1]+.03)],fill=shirt)
+    limb(c,(c[0],c[1]+.14),.055,.055,skin);x,y=P(c[0],c[1]+.27);r=.1*PX*S
+    d.ellipse([x-r*.85,y-r*1.2,x+r*.85,y+r*1.2],fill=skin);d.pieslice([x-r*.9,y-r*1.28,x+r*.9,y+r*.7],180,360,fill=(45,30,25));d.ellipse([x-r*.72,y-r*.5,x+r*.72,y+r*1.12],fill=skin)
+    for s in (-1,1): d.ellipse([x+s*r*.32-r*.1,y-r*.02,x+s*r*.32+r*.1,y+r*.12],fill=(30,25,25))
+    d.polygon([(x,y+r*.1),(x-r*.1,y+r*.42),(x+r*.1,y+r*.42)],fill=(170,125,98));d.line([x-r*.25,y+r*.68,x+r*.25,y+r*.68],fill=(140,70,65),width=8)
+    for s,a,p in ((-1,left,q[0]),(1,right,q[1])):
+        t=(a+4)*R;v=(s*math.sin(t),-math.cos(t));el=(p[0]+.186*L*v[0],p[1]+.186*L*v[1]);t=(a+12)*R;hand=(el[0]+s*.155*L*math.sin(t),el[1]-.155*L*math.cos(t))
+        limb(p,el,.06,.045,skin);limb(p,(p[0]+(el[0]-p[0])*.45,p[1]+(el[1]-p[1])*.45),.07,.06,(150,42,38));limb(el,hand,.043,.035,skin)
+    return im.resize((W,H),Image.LANCZOS)
 bg=Image.new('RGB',(W*S,H*S),(196,190,180));dd=ImageDraw.Draw(bg);dd.rectangle([0,H*.9*S,W*S,H*S],fill=(120,96,74));dd.rectangle([W*.86*S,H*.15*S,W*S,H*.95*S],fill=(40,42,46))
 ease=lambda x:(1-math.cos(math.pi*min(1,max(0,x))))/2
 ex,out,reps=sys.argv[1],sys.argv[2],eval(sys.argv[3])
+pose=lambda q:front(*q,bg) if ex=='frente' else frame(*q[:3],ex,bg,q[3:] or None)
 p=subprocess.Popen(f"ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 15 -i - -c:v libvpx -b:v 3M -deadline realtime {out}".split(),stdin=subprocess.PIPE)
 st=(6,3,4)
 if ex=='braco': st,reps=reps[0],reps[1:]
-keys=reps if ex=='seq' else None
+keys=reps if ex in ('seq','frente') else None
 if keys: st,reps=keys[0][1],[]
 def emit(f,b):
     q=[s+(e-s)*f for s,e in zip(st,b)];p.stdin.write(frame(*q[:3],ex,bg,q[3:] or None).tobytes())
@@ -81,8 +107,8 @@ for b in reps:
 if keys:
     for (_,a),(sec,b) in zip(keys,keys[1:]):
         for i in range(round(sec*15)):
-            f=ease(i/(sec*15));p.stdin.write(frame(*[x+(y-x)*f for x,y in zip(a,b)][:3],ex,bg,[x+(y-x)*f for x,y in zip(a,b)][3:]).tobytes())
+            f=ease(i/(sec*15));p.stdin.write(pose([x+(y-x)*f for x,y in zip(a,b)]).tobytes())
     reps=[keys[2][1]]
 p.stdin.close();p.wait()
 if len(sys.argv)>4: 
-    a,b=(frame(*q[:3],ex,bg,q[3:] or None) for q in (st,reps[0]));c=Image.new('RGB',(W*2,H));c.paste(a,(0,0));c.paste(b,(W,0));c.save(sys.argv[4])
+    a,b=(pose(q) for q in (st,reps[0]));c=Image.new('RGB',(W*2,H));c.paste(a,(0,0));c.paste(b,(W,0));c.save(sys.argv[4])
